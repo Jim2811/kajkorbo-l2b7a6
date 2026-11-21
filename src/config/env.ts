@@ -71,12 +71,19 @@ export const env = {
 	frontendOrigins,
 	googleClientId: required("GOOGLE_CLIENT_ID"),
 	googleClientSecret: required("GOOGLE_CLIENT_SECRET"),
+	redis_url: process.env.REDIS_URL,
 	redis_user: process.env.REDIS_USER ?? process.env.REEDIS_USER,
 	redis_password: process.env.REDIS_PASSWORD ?? process.env.REEDIS_PASSWORD,
 	redis_host: process.env.REDIS_HOST ?? process.env.REEDIS_HOST ?? "localhost",
 	redis_port: optionalPort(
 		"REDIS_PORT",
 		Number(process.env.REEDIS_PORT ?? 6379),
+	),
+	redis_tls: optionalBoolean(
+		"REDIS_TLS",
+		!["localhost", "127.0.0.1", "::1"].includes(
+			process.env.REDIS_HOST ?? process.env.REEDIS_HOST ?? "localhost",
+		),
 	),
 	super_admin_name: required("SUPER_ADMIN_NAME"),
 	super_admin_email: required("SUPER_ADMIN_EMAIL"),

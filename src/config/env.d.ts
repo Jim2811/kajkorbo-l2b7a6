@@ -6,12 +6,15 @@ export declare const env: {
     jwt_access_expires_in: string;
     jwt_refresh_expires_in: string;
     port: number;
+    frontendOrigins: string[];
     googleClientId: string;
     googleClientSecret: string;
+    redis_url: string | undefined;
     redis_user: string | undefined;
     redis_password: string | undefined;
     redis_host: string;
     redis_port: number;
+    redis_tls: boolean;
     super_admin_name: string;
     super_admin_email: string;
     super_admin_pass: string;

@@ -27,6 +27,10 @@ const optionalBoolean = (name, fallback) => {
     }
     return value === "true";
 };
+const frontendOrigins = (process.env.FRONTEND_URLS ?? "http://localhost:3000,http://localhost:5173")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
 const stripeTeamCapacityUnitAmount = Number(process.env.STRIPE_TEAM_CAPACITY_UNIT_AMOUNT ?? 1000);
 if (!Number.isInteger(stripeTeamCapacityUnitAmount) ||
     stripeTeamCapacityUnitAmount <= 0) {
@@ -41,12 +45,15 @@ export const env = {
     jwt_access_expires_in: process.env.JWT_ACCESS_EXPIRES_IN ?? process.env.JWT_EXPIRES_IN ?? "1d",
     jwt_refresh_expires_in: process.env.JWT_REFRESH_EXPIRES_IN ?? "7d",
     port: Number(process.env.PORT ?? 3000),
+    frontendOrigins,
     googleClientId: required("GOOGLE_CLIENT_ID"),
     googleClientSecret: required("GOOGLE_CLIENT_SECRET"),
+    redis_url: process.env.REDIS_URL,
     redis_user: process.env.REDIS_USER ?? process.env.REEDIS_USER,
     redis_password: process.env.REDIS_PASSWORD ?? process.env.REEDIS_PASSWORD,
     redis_host: process.env.REDIS_HOST ?? process.env.REEDIS_HOST ?? "localhost",
     redis_port: optionalPort("REDIS_PORT", Number(process.env.REEDIS_PORT ?? 6379)),
+    redis_tls: optionalBoolean("REDIS_TLS", !["localhost", "127.0.0.1", "::1"].includes(process.env.REDIS_HOST ?? process.env.REEDIS_HOST ?? "localhost")),
     super_admin_name: required("SUPER_ADMIN_NAME"),
     super_admin_email: required("SUPER_ADMIN_EMAIL"),
     super_admin_pass: required("SUPER_ADMIN_PASS"),
