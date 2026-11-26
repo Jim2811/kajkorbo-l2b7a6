@@ -17,6 +17,14 @@ base URL is usually `http://localhost:3000/api/v1`.
 
 Unless noted otherwise, request and response bodies use `application/json`.
 
+## Render deployment
+
+This repository includes a [`render.yaml`](./render.yaml) Blueprint. In Render,
+create a new Blueprint from the repository and provide the environment values
+marked `sync: false`, especially the frontend URL and third-party credentials.
+The Blueprint provisions PostgreSQL, runs committed Prisma migrations before the
+build, and uses `/health` as the service health check.
+
 ## Authentication
 
 Authenticated routes accept either of the following:

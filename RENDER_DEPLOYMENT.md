@@ -3,6 +3,11 @@
 This repository is a Node.js/TypeScript API. Its Render service should be a
 **Web Service**, not a Static Site.
 
+The repository includes a [`render.yaml`](./render.yaml) Blueprint. For a new
+deployment, choose **New + > Blueprint**, connect this repository, and select
+the `main` branch. The Blueprint provisions the web service and PostgreSQL
+database. For an existing service, use the settings below.
+
 ## 1. Prepare credentials
 
 The previously shared `.env` included credentials. Rotate every exposed
@@ -16,27 +21,21 @@ values in the Render dashboard under **Environment**.
 
 ## 2. Create the Render service
 
-In Render, choose **New + > Web Service**, connect this GitHub repository, and
-select the `main` branch.
-
-Use these settings:
+For an existing service, use these settings:
 
 | Setting | Value |
 |---|---|
 | Runtime | Node |
 | Root Directory | Leave blank (the repository root contains `package.json`) |
-| Build Command | `npm ci --include=dev && npm run build` |
-| Pre-Deploy Command | `npm run db:deploy` |
+| Build Command | `npm ci --include=dev && npm run build && npm run db:migrate:deploy` |
 | Start Command | `npm start` |
 | Health Check Path | `/health` |
 
-The build command generates the Prisma client, type-checks TypeScript, and
-creates `dist/server.js`. Keep the Pre-Deploy Command separate from the build:
-it applies committed Prisma migrations before the new instance serves traffic.
-If the Render plan does not show a Pre-Deploy Command field, run
-`npm run db:deploy` once from a secure machine that can reach the production
-database, before starting the service; run it again after future schema
-migrations.
+The build command generates the Prisma client, type-checks TypeScript, creates
+`dist/server.js`, and applies committed Prisma migrations. On a paid Render
+plan with a Pre-Deploy Command field, instead set Build Command to
+`npm ci --include=dev && npm run build` and Pre-Deploy Command to
+`npm run db:migrate:deploy`.
 
 Do not set the Root Directory to the words `project root`. Leave it blank
 unless the application is physically inside a subdirectory of the repository.
@@ -109,7 +108,8 @@ https://app.example.com,https://admin.example.com
 
 The Redis in-memory fallback only lasts for the life of one process. It is not
 suitable for multiple instances or reliable email OTP delivery. Configure a
-hosted Redis instance for production OTP persistence.
+hosted Redis instance for production OTP persistence. The Blueprint does not
+provision Redis; set `REDIS_URL` if using a hosted Redis provider.
 
 On startup, the service creates the configured Super Admin if no Super Admin
 already exists. If `SUPER_ADMIN_EMAIL` already belongs to a non-admin account,
@@ -133,7 +133,7 @@ Deploy the service. In Render's deploy logs, confirm:
 
 1. `npm ci --include=dev` completes.
 2. Prisma Client generation and `tsup` build complete.
-3. The pre-deploy migration command succeeds.
+3. The database migration command succeeds.
 4. The service logs `DB connected successfully` and `Server running on port ...`.
 5. Render marks the health check as healthy.
 
@@ -160,7 +160,7 @@ Login first to populate the bearer token before running authenticated requests.
 ## Troubleshooting
 
 - **Build fails importing `generated/prisma` or TypeScript types:** use
-  `npm ci --include=dev && npm run build`;
+  `npm ci --include=dev && npm run build && npm run db:migrate:deploy`;
   do not start `src/server.js` directly.
 - **Database migration fails:** verify `DATABASE_URL` and run the migrations
   before starting the service.

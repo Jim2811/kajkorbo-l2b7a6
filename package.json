@@ -9,13 +9,13 @@
   "scripts": {
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate",
-    "db:deploy": "prisma migrate deploy",
     "build": "npm run prisma:generate && tsc --noEmit && tsup",
     "dev": "tsx watch src/server.ts",
     "format:check": "npx @biomejs/biome format ./src",
     "format:fix": "npx @biomejs/biome format --write ./src",
     "lint:check": "npx @biomejs/biome lint ./src",
-    "lint:fix": "npx @biomejs/biome lint --write ./src"
+    "lint:fix": "npx @biomejs/biome lint --write ./src",
+    "db:migrate:deploy": "prisma migrate deploy"
   },
   "keywords": [],
   "author": "",
