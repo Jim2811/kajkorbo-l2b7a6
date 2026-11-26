@@ -44,6 +44,20 @@ const frontendOrigins = (
 	.map((origin) => origin.trim())
 	.filter(Boolean);
 
+const jwtAccessSecret = process.env.JWT_ACCESS_SECRET ?? required("JWT_SECRET");
+const jwtRefreshSecret =
+	process.env.JWT_REFRESH_SECRET ??
+	process.env.JWT_SECRET ??
+	required("JWT_SECRET");
+
+if (process.env.NODE_ENV === "production") {
+	if (jwtAccessSecret.length < 32 || jwtRefreshSecret.length < 32) {
+		throw new Error(
+			"JWT access and refresh secrets must be at least 32 characters in production",
+		);
+	}
+}
+
 const stripeTeamCapacityUnitAmount = Number(
 	process.env.STRIPE_TEAM_CAPACITY_UNIT_AMOUNT ?? 1000,
 );
@@ -59,11 +73,8 @@ if (
 
 export const env = {
 	databaseUrl: required("DATABASE_URL"),
-	jwt_access_secret: process.env.JWT_ACCESS_SECRET ?? required("JWT_SECRET"),
-	jwt_refresh_secret:
-		process.env.JWT_REFRESH_SECRET ??
-		process.env.JWT_SECRET ??
-		required("JWT_SECRET"),
+	jwt_access_secret: jwtAccessSecret,
+	jwt_refresh_secret: jwtRefreshSecret,
 	jwt_access_expires_in:
 		process.env.JWT_ACCESS_EXPIRES_IN ?? process.env.JWT_EXPIRES_IN ?? "1d",
 	jwt_refresh_expires_in: process.env.JWT_REFRESH_EXPIRES_IN ?? "7d",

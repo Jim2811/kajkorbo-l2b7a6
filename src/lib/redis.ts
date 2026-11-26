@@ -35,6 +35,25 @@ redisClient.on("error", (error: unknown) => {
 	console.error("Redis connection error:", error);
 });
 
+const setInMemory = (key: string, value: string, ttlSeconds?: number) => {
+	memoryStore.set(key, {
+		value,
+		expiresAt: ttlSeconds ? Date.now() + ttlSeconds * 1000 : null,
+	});
+};
+
+const getFromMemory = (key: string): string | null => {
+	const entry = memoryStore.get(key);
+	if (!entry) {
+		return null;
+	}
+	if (entry.expiresAt !== null && entry.expiresAt <= Date.now()) {
+		memoryStore.delete(key);
+		return null;
+	}
+	return entry.value;
+};
+
 const connect = async () => {
 	if (!redisClient.isOpen) {
 		await redisClient.connect();
@@ -47,38 +66,52 @@ const set = async (
 	options?: { EX?: number },
 ): Promise<string> => {
 	if (redisClient.isReady) {
-		await redisClient.set(key, value, options);
-		return "OK";
+		try {
+			await redisClient.set(key, value, options);
+			memoryStore.delete(key);
+			return "OK";
+		} catch (error) {
+			console.warn("Redis SET failed; storing OTP in process memory.", error);
+		}
 	}
 
-	memoryStore.set(key, {
-		value,
-		expiresAt: options?.EX ? Date.now() + options.EX * 1000 : null,
-	});
+	setInMemory(key, value, options?.EX);
 	return "OK";
 };
 
 const get = async (key: string): Promise<string | null> => {
-	if (redisClient.isReady) {
-		return redisClient.get(key);
+	const fallbackValue = getFromMemory(key);
+	if (fallbackValue !== null) {
+		return fallbackValue;
 	}
 
-	const entry = memoryStore.get(key);
-	if (!entry) {
-		return null;
+	if (redisClient.isReady) {
+		try {
+			return await redisClient.get(key);
+		} catch (error) {
+			console.warn(
+				"Redis GET failed; checking process memory fallback.",
+				error,
+			);
+		}
 	}
-	if (entry.expiresAt !== null && entry.expiresAt <= Date.now()) {
-		memoryStore.delete(key);
-		return null;
-	}
-	return entry.value;
+	return getFromMemory(key);
 };
 
 const del = async (key: string): Promise<number> => {
+	const wasInMemory = memoryStore.delete(key);
 	if (redisClient.isReady) {
-		return redisClient.del(key);
+		try {
+			const wasInRedis = (await redisClient.del(key)) > 0;
+			return wasInRedis || wasInMemory ? 1 : 0;
+		} catch (error) {
+			console.warn(
+				"Redis DEL failed; clearing process memory fallback.",
+				error,
+			);
+		}
 	}
-	return memoryStore.delete(key) ? 1 : 0;
+	return wasInMemory ? 1 : 0;
 };
 
 const redisAdapter = {

@@ -2,10 +2,12 @@ import { app } from "./app.js";
 import { env } from "./config/env.js";
 import { prisma } from "./lib/prisma.js";
 import redisClient from "./lib/redis.js";
+import { seedSuperAdmin } from "./utils/seed.js";
 
 const main = async () => {
 	await prisma.$connect();
 	console.log("DB connected successfully");
+	await seedSuperAdmin();
 
 	try {
 		await redisClient.connect();

@@ -1,0 +1,175 @@
+# Deploy Kajkorbo API on Render
+
+This repository is a Node.js/TypeScript API. Its Render service should be a
+**Web Service**, not a Static Site.
+
+## 1. Prepare credentials
+
+The previously shared `.env` included credentials. Rotate every exposed
+credential before deploying: database password/URL, JWT secret, Google client
+secret, Redis password, SMTP password, Cloudinary API secret, Stripe secret
+key, and Stripe webhook secret. Do not commit `.env` or paste secret values in
+chat, source files, or public logs.
+
+Use `.env.example` as the checklist for environment variables. Set actual
+values in the Render dashboard under **Environment**.
+
+## 2. Create the Render service
+
+In Render, choose **New + > Web Service**, connect this GitHub repository, and
+select the `main` branch.
+
+Use these settings:
+
+| Setting | Value |
+|---|---|
+| Runtime | Node |
+| Root Directory | Leave blank (the repository root contains `package.json`) |
+| Build Command | `npm ci --include=dev && npm run build` |
+| Pre-Deploy Command | `npm run db:deploy` |
+| Start Command | `npm start` |
+| Health Check Path | `/health` |
+
+The build command generates the Prisma client, type-checks TypeScript, and
+creates `dist/server.js`. Keep the Pre-Deploy Command separate from the build:
+it applies committed Prisma migrations before the new instance serves traffic.
+If the Render plan does not show a Pre-Deploy Command field, run
+`npm run db:deploy` once from a secure machine that can reach the production
+database, before starting the service; run it again after future schema
+migrations.
+
+Do not set the Root Directory to the words `project root`. Leave it blank
+unless the application is physically inside a subdirectory of the repository.
+
+## 3. Configure the database
+
+Create a Render PostgreSQL database or use an existing PostgreSQL provider.
+Copy its **Internal Database URL** into the web service's `DATABASE_URL` when
+the database is in the same Render region/account. Keep the database private;
+do not include the URL in this document or commit it to Git.
+
+The deployment command applies migrations with `prisma migrate deploy`. Do not
+use `prisma migrate dev` or `prisma db push` against production.
+
+## 4. Set service environment variables
+
+Add these in the Render service **Environment** tab. Replace all example
+values with real credentials; use Render's secret input for sensitive values.
+
+### Required
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Production PostgreSQL connection URL |
+| `JWT_SECRET` | New random secret of at least 32 characters; do not reuse the exposed value |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Rotated Google OAuth client secret |
+| `SUPER_ADMIN_NAME` | Initial super-admin display name |
+| `SUPER_ADMIN_EMAIL` | Initial super-admin email |
+| `SUPER_ADMIN_PASS` | Strong initial super-admin password |
+| `SMTP_USER` | Sender account for verification and password-reset mail |
+| `SMTP_PASSWORD` | SMTP/app password |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Rotated Cloudinary secret |
+| `STRIPE_SECRET_KEY` | Stripe secret key for the selected mode |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret for the deployed webhook endpoint |
+| `STRIPE_CHECKOUT_SUCCESS_URL` | Frontend URL to return to after successful checkout |
+| `STRIPE_CHECKOUT_CANCEL_URL` | Frontend URL to return to after cancelled checkout |
+
+### Recommended/optional
+
+| Variable | Value |
+|---|---|
+| `NODE_ENV` | `production` |
+| `FRONTEND_URLS` | Exact frontend origins, comma-separated, no trailing slash |
+| `JWT_ACCESS_EXPIRES_IN` | Defaults to `1d` |
+| `JWT_REFRESH_EXPIRES_IN` | Defaults to `7d` |
+| `REDIS_URL` | Preferred Redis connection URL; use `rediss://` for TLS |
+| `REDIS_TLS` | `true` when connecting to a TLS Redis endpoint using host/port |
+| `REDIS_HOST`, `REDIS_PORT` | Redis host/port when not using `REDIS_URL` |
+| `REDIS_USER`, `REDIS_PASSWORD` | Redis credentials when not using `REDIS_URL` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_FROM` | Defaults are in `.env.example` |
+| `STRIPE_TEAM_CAPACITY_UNIT_AMOUNT` | Defaults to `1000` in the smallest currency unit |
+| `STRIPE_CURRENCY` | Defaults to `usd` |
+
+Render provides `PORT` automatically. Do not hard-code a production port.
+
+For `FRONTEND_URLS`, an example is:
+
+```text
+https://your-frontend.example.com
+```
+
+For multiple frontends, separate exact origins with commas:
+
+```text
+https://app.example.com,https://admin.example.com
+```
+
+The Redis in-memory fallback only lasts for the life of one process. It is not
+suitable for multiple instances or reliable email OTP delivery. Configure a
+hosted Redis instance for production OTP persistence.
+
+On startup, the service creates the configured Super Admin if no Super Admin
+already exists. If `SUPER_ADMIN_EMAIL` already belongs to a non-admin account,
+startup fails rather than silently promoting that account.
+
+## 5. Configure Google OAuth and Stripe
+
+- Add the deployed frontend's exact origin to the Google OAuth authorized
+  JavaScript origins, and configure the redirect URI if the Google setup uses
+  one.
+- Set Stripe's webhook endpoint to
+  `https://YOUR-SERVICE.onrender.com/api/v1/billing/stripe/webhook`.
+- Subscribe to the Stripe events handled by this application and copy the
+  endpoint's signing secret to `STRIPE_WEBHOOK_SECRET`.
+- Keep test Stripe keys and live Stripe keys paired with their matching
+  webhook signing secret and checkout URLs.
+
+## 6. Deploy and verify
+
+Deploy the service. In Render's deploy logs, confirm:
+
+1. `npm ci --include=dev` completes.
+2. Prisma Client generation and `tsup` build complete.
+3. The pre-deploy migration command succeeds.
+4. The service logs `DB connected successfully` and `Server running on port ...`.
+5. Render marks the health check as healthy.
+
+Check these URLs, replacing the host with the service URL shown by Render:
+
+```text
+https://YOUR-SERVICE.onrender.com/
+https://YOUR-SERVICE.onrender.com/health
+https://YOUR-SERVICE.onrender.com/api/v1/organizations/public
+```
+
+The health endpoint verifies that the HTTP server is responding; it does not
+perform a database or Redis health check.
+
+Import `Kajkorbo.postman_collection.json` into Postman to test API routes.
+Set its `baseUrl` collection variable to:
+
+```text
+https://YOUR-SERVICE.onrender.com/api/v1
+```
+
+Login first to populate the bearer token before running authenticated requests.
+
+## Troubleshooting
+
+- **Build fails importing `generated/prisma` or TypeScript types:** use
+  `npm ci --include=dev && npm run build`;
+  do not start `src/server.js` directly.
+- **Database migration fails:** verify `DATABASE_URL` and run the migrations
+  before starting the service.
+- **Browser CORS error:** verify `FRONTEND_URLS` exactly matches the deployed
+  frontend origin, without a trailing slash, then redeploy.
+- **Redis timeout:** verify `REDIS_URL` or host/port/credentials and TLS. The
+  API can start without Redis, but production OTPs require a reachable Redis.
+- **Login cookie not sent cross-site:** use HTTPS and `credentials: "include"`
+  in the browser client. Alternatively, send the returned access token as a
+  Bearer token.
+- **Service seems offline on first request:** some Render plans may spin down
+  idle services; the first request can take longer while the instance starts.

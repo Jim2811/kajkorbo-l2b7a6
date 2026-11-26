@@ -1,0 +1,1781 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Kajkorbo API",
+    "description": "Import this file into Postman. Set the server URL variable to your hosted backend.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://fix-it-now-l2-b7-a04.onrender.com/api/v1",
+      "description": "Hosted backend"
+    },
+    {
+      "url": "http://localhost:3000/api/v1",
+      "description": "Local backend"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Organizations"
+    },
+    {
+      "name": "Billing"
+    },
+    {
+      "name": "Tasks"
+    },
+    {
+      "name": "Complaints"
+    },
+    {
+      "name": "Super Admin"
+    }
+  ],
+  "components": {
+    "parameters": {
+      "organizationId": {
+        "name": "organizationId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "teamId": {
+        "name": "teamId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "taskId": {
+        "name": "taskId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "subtaskId": {
+        "name": "subtaskId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "complaintId": {
+        "name": "complaintId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "userId": {
+        "name": "userId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "paymentId": {
+        "name": "paymentId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Success": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "statusCode": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "statusCode": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errorDetails": {}
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "register",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "Test User"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "test@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 6,
+                    "example": "secret123"
+                  },
+                  "avatar": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registered"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/auth/verify-email": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "verifyEmail",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "otp"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "otp": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$",
+                    "example": "123456"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verified"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "login",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logged in"
+          },
+          "401": {
+            "description": "Invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/google": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "googleLogin",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "idToken"
+                ],
+                "properties": {
+                  "idToken": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logged in"
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "getMyProfile",
+        "responses": {
+          "200": {
+            "description": "Profile fetched"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/auth/profile": {
+      "patch": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "updateProfile",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "avatar": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profile updated"
+          }
+        }
+      }
+    },
+    "/auth/avatar": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "uploadAvatar",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "avatar"
+                ],
+                "properties": {
+                  "avatar": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avatar uploaded"
+          }
+        }
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "forgotPassword",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OTP sent"
+          }
+        }
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "resetPassword",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "otp",
+                  "newPassword"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "otp": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  },
+                  "newPassword": {
+                    "type": "string",
+                    "minLength": 6
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password reset"
+          }
+        }
+      }
+    },
+    "/organizations/public": {
+      "get": {
+        "tags": [
+          "Organizations"
+        ],
+        "operationId": "listPublicOrganizations",
+        "security": [],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Organizations fetched"
+          }
+        }
+      }
+    },
+    "/organizations": {
+      "post": {
+        "tags": [
+          "Organizations"
+        ],
+        "operationId": "createOrganization",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "email"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "logo": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Organization created"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/organizations/{organizationId}/members": {
+      "post": {
+        "tags": [
+          "Organizations"
+        ],
+        "operationId": "hireOrganizationMember",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Invitation created"
+          }
+        }
+      }
+    },
+    "/organizations/{organizationId}": {
+      "patch": {
+        "tags": [
+          "Organizations"
+        ],
+        "operationId": "updateOrganization",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "minProperties": 1,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "phone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "address": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "logo": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Organization updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Organizations"
+        ],
+        "operationId": "deactivateOrganization",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Organization deactivated"
+          }
+        }
+      }
+    },
+    "/organizations/{organizationId}/deactivate": {
+      "patch": {
+        "tags": [
+          "Organizations"
+        ],
+        "operationId": "deactivateOrganizationPatch",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Organization deactivated"
+          }
+        }
+      }
+    },
+    "/organizations/{organizationId}/teams": {
+      "post": {
+        "tags": [
+          "Organizations"
+        ],
+        "operationId": "createTeam",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Team created"
+          }
+        }
+      }
+    },
+    "/organizations/teams/{teamId}": {
+      "delete": {
+        "tags": [
+          "Organizations"
+        ],
+        "operationId": "deleteTeam",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/teamId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Team deleted"
+          }
+        }
+      }
+    },
+    "/organizations/teams/{teamId}/members": {
+      "post": {
+        "tags": [
+          "Organizations"
+        ],
+        "operationId": "addTeamMember",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/teamId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "userId"
+                ],
+                "properties": {
+                  "userId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Team member added"
+          }
+        }
+      }
+    },
+    "/organizations/teams/{teamId}/members/{userId}": {
+      "delete": {
+        "tags": [
+          "Organizations"
+        ],
+        "operationId": "removeTeamMember",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/teamId"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Team member removed"
+          }
+        }
+      }
+    },
+    "/organizations/teams/{teamId}/leader": {
+      "patch": {
+        "tags": [
+          "Organizations"
+        ],
+        "operationId": "assignTeamLeader",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/teamId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "userId"
+                ],
+                "properties": {
+                  "userId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Team leader assigned"
+          }
+        }
+      }
+    },
+    "/billing/organizations/{organizationId}/team-capacity": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "operationId": "getTeamCapacity",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Capacity fetched"
+          }
+        }
+      }
+    },
+    "/billing/organizations/{organizationId}/checkout": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "operationId": "createCheckout",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "postman-checkout-001"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "additionalTeamCapacity"
+                ],
+                "properties": {
+                  "additionalTeamCapacity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "example": 5
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Checkout created"
+          }
+        }
+      }
+    },
+    "/billing/organizations/{organizationId}/payments": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "operationId": "listOrganizationPayments",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payments fetched"
+          }
+        }
+      }
+    },
+    "/billing/stripe/webhook": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "operationId": "stripeWebhook",
+        "security": [],
+        "parameters": [
+          {
+            "name": "stripe-signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Webhook received"
+          }
+        }
+      }
+    },
+    "/tasks": {
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "operationId": "createTask",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "teamId",
+                  "title",
+                  "description",
+                  "dueAt"
+                ],
+                "properties": {
+                  "teamId": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "LOW",
+                      "MEDIUM",
+                      "HIGH",
+                      "URGENT"
+                    ]
+                  },
+                  "startAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "dueAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Task created"
+          }
+        }
+      }
+    },
+    "/tasks/{taskId}/accept": {
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "operationId": "acceptTask",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/taskId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task accepted"
+          }
+        }
+      }
+    },
+    "/tasks/{taskId}/reject": {
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "operationId": "rejectTask",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/taskId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Task rejected"
+          }
+        }
+      }
+    },
+    "/tasks/{taskId}/complete": {
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "operationId": "completeTask",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/taskId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task completed"
+          }
+        }
+      }
+    },
+    "/tasks/{taskId}/subtasks": {
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "operationId": "createSubtask",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/taskId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "assignedUserId",
+                  "title",
+                  "description",
+                  "dueAt"
+                ],
+                "properties": {
+                  "assignedUserId": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "dueAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Subtask created"
+          }
+        }
+      }
+    },
+    "/tasks/subtasks/{subtaskId}/submit": {
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "operationId": "submitSubtask",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/subtaskId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "description"
+                ],
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Submitted"
+          }
+        }
+      }
+    },
+    "/tasks/subtasks/{subtaskId}/approve": {
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "operationId": "approveSubtask",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/subtaskId"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "feedback": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Approved"
+          }
+        }
+      }
+    },
+    "/tasks/subtasks/{subtaskId}/request-revision": {
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "operationId": "requestSubtaskRevision",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/subtaskId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "feedback"
+                ],
+                "properties": {
+                  "feedback": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Revision requested"
+          }
+        }
+      }
+    },
+    "/tasks/subtasks/{subtaskId}/reassign": {
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "operationId": "reassignSubtask",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/subtaskId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "assignedUserId"
+                ],
+                "properties": {
+                  "assignedUserId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reassigned"
+          }
+        }
+      }
+    },
+    "/complaints": {
+      "post": {
+        "tags": [
+          "Complaints"
+        ],
+        "operationId": "createComplaint",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "organizationId",
+                  "reportedUserId",
+                  "category",
+                  "description"
+                ],
+                "properties": {
+                  "organizationId": {
+                    "type": "string"
+                  },
+                  "reportedUserId": {
+                    "type": "string"
+                  },
+                  "teamId": {
+                    "type": "string"
+                  },
+                  "taskId": {
+                    "type": "string"
+                  },
+                  "subtaskId": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "evidenceUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Complaint submitted"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Complaints"
+        ],
+        "operationId": "listComplaints",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complaints fetched"
+          }
+        }
+      }
+    },
+    "/complaints/{complaintId}": {
+      "get": {
+        "tags": [
+          "Complaints"
+        ],
+        "operationId": "getComplaint",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/complaintId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complaint fetched"
+          }
+        }
+      }
+    },
+    "/complaints/{complaintId}/status": {
+      "patch": {
+        "tags": [
+          "Complaints"
+        ],
+        "operationId": "updateComplaintStatus",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/complaintId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "OPEN",
+                      "UNDER_REVIEW",
+                      "RESOLVED",
+                      "DISMISSED"
+                    ]
+                  },
+                  "resolutionNotes": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status updated"
+          }
+        }
+      }
+    },
+    "/complaints/{complaintId}/resolve": {
+      "post": {
+        "tags": [
+          "Complaints"
+        ],
+        "operationId": "resolveComplaint",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/complaintId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status",
+                  "resolutionNotes"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "RESOLVED",
+                      "DISMISSED"
+                    ]
+                  },
+                  "resolutionNotes": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Complaint resolved"
+          }
+        }
+      }
+    },
+    "/super-admin/dashboard": {
+      "get": {
+        "tags": [
+          "Super Admin"
+        ],
+        "operationId": "getSuperAdminDashboard",
+        "responses": {
+          "200": {
+            "description": "Dashboard fetched"
+          }
+        }
+      }
+    },
+    "/super-admin/users": {
+      "get": {
+        "tags": [
+          "Super Admin"
+        ],
+        "operationId": "listSuperAdminUsers",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "BANNED",
+                "DEACTIVATED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Users fetched"
+          }
+        }
+      }
+    },
+    "/super-admin/users/{userId}": {
+      "get": {
+        "tags": [
+          "Super Admin"
+        ],
+        "operationId": "getSuperAdminUser",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/userId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User fetched"
+          }
+        }
+      }
+    },
+    "/super-admin/users/{userId}/status": {
+      "patch": {
+        "tags": [
+          "Super Admin"
+        ],
+        "operationId": "updateSuperAdminUserStatus",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/userId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "BANNED",
+                      "DEACTIVATED"
+                    ]
+                  },
+                  "bannedReason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User status updated"
+          }
+        }
+      }
+    },
+    "/super-admin/organizations": {
+      "get": {
+        "tags": [
+          "Super Admin"
+        ],
+        "operationId": "listSuperAdminOrganizations",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "SUSPENDED",
+                "DEACTIVATED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Organizations fetched"
+          }
+        }
+      }
+    },
+    "/super-admin/organizations/{organizationId}": {
+      "get": {
+        "tags": [
+          "Super Admin"
+        ],
+        "operationId": "getSuperAdminOrganization",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Organization fetched"
+          }
+        }
+      }
+    },
+    "/super-admin/organizations/{organizationId}/status": {
+      "patch": {
+        "tags": [
+          "Super Admin"
+        ],
+        "operationId": "updateSuperAdminOrganizationStatus",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/organizationId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "SUSPENDED",
+                      "DEACTIVATED"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Organization status updated"
+          }
+        }
+      }
+    },
+    "/super-admin/complaints": {
+      "get": {
+        "tags": [
+          "Super Admin"
+        ],
+        "operationId": "listSuperAdminComplaints",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complaints fetched"
+          }
+        }
+      }
+    },
+    "/super-admin/complaints/{complaintId}": {
+      "get": {
+        "tags": [
+          "Super Admin"
+        ],
+        "operationId": "getSuperAdminComplaint",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/complaintId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complaint fetched"
+          }
+        }
+      }
+    },
+    "/super-admin/complaints/{complaintId}/status": {
+      "patch": {
+        "tags": [
+          "Super Admin"
+        ],
+        "operationId": "updateSuperAdminComplaintStatus",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/complaintId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "OPEN",
+                      "UNDER_REVIEW",
+                      "RESOLVED",
+                      "DISMISSED"
+                    ]
+                  },
+                  "resolutionNotes": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Complaint status updated"
+          }
+        }
+      }
+    },
+    "/super-admin/payments": {
+      "get": {
+        "tags": [
+          "Super Admin"
+        ],
+        "operationId": "listSuperAdminPayments",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payments fetched"
+          }
+        }
+      }
+    },
+    "/super-admin/payments/{paymentId}": {
+      "get": {
+        "tags": [
+          "Super Admin"
+        ],
+        "operationId": "getSuperAdminPayment",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/paymentId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payment fetched"
+          }
+        }
+      }
+    }
+  }
+}

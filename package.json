@@ -2,10 +2,14 @@
   "name": "kajkorbo",
   "version": "1.0.0",
   "description": "",
+  "engines": {
+    "node": ">=22.12.0 <25"
+  },
   "main": "index.js",
   "scripts": {
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate",
+    "db:deploy": "prisma migrate deploy",
     "build": "npm run prisma:generate && tsc --noEmit && tsup",
     "dev": "tsx watch src/server.ts",
     "format:check": "npx @biomejs/biome format ./src",
@@ -26,13 +30,13 @@
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "dotenv": "^17.4.2",
-    "prisma": "^7.10.0",
+    "prisma": "^7.10.1",
     "tsx": "^4.23.13",
     "typescript": "^7.0.2"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.0",
-    "@prisma/client": "^7.10.0",
+    "@prisma/client": "^7.10.1",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "bcryptjs": "^3.0.3",
@@ -50,5 +54,8 @@
     "stripe": "^23.0.1",
     "tsup": "^9.0.0",
     "zod": "^4.6.5"
+  },
+  "overrides": {
+    "effect": "3.22.1"
   }
 }
