@@ -37,6 +37,8 @@ const optionalBoolean = (name: string, fallback: boolean): boolean => {
 	return value === "true";
 };
 
+const port = optionalPort("PORT", 3000);
+
 const frontendOrigins = (
 	process.env.FRONTEND_URLS ?? "http://localhost:3000,http://localhost:5173"
 )
@@ -67,7 +69,7 @@ export const env = {
 	jwt_access_expires_in:
 		process.env.JWT_ACCESS_EXPIRES_IN ?? process.env.JWT_EXPIRES_IN ?? "1d",
 	jwt_refresh_expires_in: process.env.JWT_REFRESH_EXPIRES_IN ?? "7d",
-	port: Number(process.env.PORT ?? 3000),
+	port,
 	frontendOrigins,
 	googleClientId: required("GOOGLE_CLIENT_ID"),
 	googleClientSecret: required("GOOGLE_CLIENT_SECRET"),
