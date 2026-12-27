@@ -2,6 +2,7 @@ import { Router } from "express";
 import { Role } from "../../../generated/prisma/enums.js";
 import { auth } from "../../middlewares/auth.js";
 import { validateRequest } from "../../middlewares/validateRequest.js";
+import { imageUpload } from "../../middlewares/upload.js";
 import { taskController } from "./task.controller.js";
 import {
 	createSubtaskValidationSchema,
@@ -11,6 +12,9 @@ import {
 	requestSubtaskRevisionValidationSchema,
 	reviewSubtaskValidationSchema,
 	submitSubtaskValidationSchema,
+	assignTaskValidationSchema,
+	taskCommentValidationSchema,
+	updateTaskStatusValidationSchema,
 } from "./task.validation.js";
 
 export const taskRouter = Router();
@@ -20,6 +24,56 @@ taskRouter.post(
 	auth(Role.ORG_OWNER),
 	validateRequest(createTaskValidationSchema),
 	taskController.createTaskController,
+);
+
+taskRouter.get(
+	"/",
+	auth(Role.ORG_OWNER, Role.ORG_MEMBER, Role.TEAM_LEADER, Role.TEAM_MEMBER, Role.ADMIN, Role.MANAGER, Role.MEMBER),
+	taskController.listTasksController,
+);
+taskRouter.get(
+	"/my-tasks",
+	auth(Role.ORG_OWNER, Role.ORG_MEMBER, Role.TEAM_LEADER, Role.TEAM_MEMBER, Role.ADMIN, Role.MANAGER, Role.MEMBER),
+	taskController.myTasksController,
+);
+taskRouter.get(
+	"/:taskId",
+	auth(Role.ORG_OWNER, Role.ORG_MEMBER, Role.TEAM_LEADER, Role.TEAM_MEMBER, Role.ADMIN, Role.MANAGER, Role.MEMBER),
+	taskController.getTaskController,
+);
+taskRouter.patch(
+	"/:taskId/status",
+	auth(Role.ORG_OWNER, Role.ORG_MEMBER, Role.TEAM_LEADER, Role.TEAM_MEMBER, Role.ADMIN, Role.MANAGER, Role.MEMBER),
+	validateRequest(updateTaskStatusValidationSchema),
+	taskController.updateTaskStatusController,
+);
+taskRouter.post(
+	"/:taskId/assign",
+	auth(Role.ORG_OWNER, Role.TEAM_LEADER, Role.ADMIN, Role.MANAGER),
+	validateRequest(assignTaskValidationSchema),
+	taskController.assignTaskController,
+);
+taskRouter.delete(
+	"/:taskId",
+	auth(Role.ORG_OWNER, Role.TEAM_LEADER, Role.ADMIN, Role.MANAGER),
+	taskController.deleteTaskController,
+);
+taskRouter.post(
+	"/:taskId/comments",
+	auth(Role.ORG_OWNER, Role.ORG_MEMBER, Role.TEAM_LEADER, Role.TEAM_MEMBER, Role.ADMIN, Role.MANAGER, Role.MEMBER),
+	validateRequest(taskCommentValidationSchema),
+	taskController.createTaskCommentController,
+);
+taskRouter.get(
+	"/:taskId/comments",
+	auth(Role.ORG_OWNER, Role.ORG_MEMBER, Role.TEAM_LEADER, Role.TEAM_MEMBER, Role.ADMIN, Role.MANAGER, Role.MEMBER),
+	taskController.listTaskCommentsController,
+);
+taskRouter.post(
+	"/:taskId/attachments",
+	auth(Role.ORG_OWNER, Role.ORG_MEMBER, Role.TEAM_LEADER, Role.TEAM_MEMBER, Role.ADMIN, Role.MANAGER, Role.MEMBER),
+	imageUpload.single("attachment"),
+	taskController.createTaskAttachmentController,
 );
 
 taskRouter.post(

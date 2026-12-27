@@ -2,7 +2,10 @@ model Task {
     id             String       @id @default(uuid())
     organizationId String
     teamId         String
+    projectId      String?
+    sprintId       String?
     creatorId       String
+    assigneeId      String?
     title          String
     description    String
     priority       TaskPriority @default(MEDIUM)
@@ -17,13 +20,83 @@ model Task {
 
     organization Organization @relation(fields: [organizationId], references: [id])
     team         Team         @relation(fields: [teamId], references: [id])
+    project      Project?     @relation("ProjectTasks", fields: [projectId], references: [id])
+    sprint       Sprint?      @relation(fields: [sprintId], references: [id])
     creator      USER         @relation("TaskCreator", fields: [creatorId], references: [id])
+    assignee     USER?        @relation("TaskAssignee", fields: [assigneeId], references: [id])
     subtasks     Subtask[]
     complaints   Complaint[]
+    comments     TaskComment[]
+    attachments  TaskAttachment[]
+    activityLogs TaskActivityLog[]
 
     @@index([organizationId, status])
     @@index([teamId, status])
     @@index([creatorId])
+    @@index([projectId])
+    @@index([sprintId])
+    @@index([assigneeId])
+}
+
+model Sprint {
+    id          String        @id @default(uuid())
+    projectId   String
+    name        String
+    goal        String?
+    startDate   DateTime
+    endDate     DateTime
+    status      SprintStatus  @default(PLANNED)
+    createdAt   DateTime      @default(now())
+    updatedAt   DateTime      @updatedAt
+    deletedAt   DateTime?
+
+    project Project @relation(fields: [projectId], references: [id])
+    tasks   Task[]
+
+    @@index([projectId])
+    @@index([status])
+}
+
+model TaskComment {
+    id        String   @id @default(uuid())
+    taskId    String
+    userId    String
+    content   String
+    createdAt DateTime @default(now())
+
+    task Task @relation(fields: [taskId], references: [id])
+    user USER @relation("TaskCommentAuthor", fields: [userId], references: [id])
+
+    @@index([taskId, createdAt])
+}
+
+model TaskAttachment {
+    id           String   @id @default(uuid())
+    taskId       String
+    fileUrl      String
+    fileName     String
+    uploadedById String
+    createdAt    DateTime @default(now())
+
+    task       Task @relation(fields: [taskId], references: [id])
+    uploadedBy USER @relation("TaskAttachmentUploader", fields: [uploadedById], references: [id])
+
+    @@index([taskId, createdAt])
+}
+
+model TaskActivityLog {
+    id        String   @id @default(uuid())
+    taskId    String
+    userId    String
+    action    String
+    oldValue  String?
+    newValue  String?
+    createdAt DateTime @default(now())
+
+    task Task @relation(fields: [taskId], references: [id])
+    user USER @relation("TaskActivityUser", fields: [userId], references: [id])
+
+    @@index([taskId, createdAt])
 }
 
 model Subtask {

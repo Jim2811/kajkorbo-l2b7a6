@@ -9,6 +9,9 @@ import { complaintRouter } from "./modules/complaint/complaint.routes.js";
 import { organizationRouter } from "./modules/organization/organization.routes.js";
 import { superAdminRouter } from "./modules/super-admin/super-admin.routes.js";
 import { taskRouter } from "./modules/task/task.routes.js";
+import { userRouter } from "./modules/auth/user.routes.js";
+import { projectRouter } from "./modules/project/project.routes.js";
+import { teamRouter } from "./modules/organization/team.routes.js";
 import { AppError } from "./utils/AppError.js";
 
 export const app = express();
@@ -57,8 +60,12 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/users", userRouter);
+app.use("/api/v1/projects", projectRouter);
+app.use("/api/v1/teams", teamRouter);
 app.use("/api/v1/organizations", organizationRouter);
 app.use("/api/v1/billing", billingRouter);
+app.use("/api/v1/payments", billingRouter);
 app.use("/api/v1/tasks", taskRouter);
 app.use("/api/v1/complaints", complaintRouter);
 app.use("/api/v1/super-admin", superAdminRouter);

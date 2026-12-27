@@ -19,10 +19,12 @@ model Organization {
     members      OrganizationMember[]
     invitations  OrganizationInvitation[]
     teams        Team[]
+    projects     Project[]
     tasks        Task[]
     complaints   Complaint[]
     payments     Payment[]
     entitlement  OrganizationEntitlement?
+    subscription Subscription?
     notifications Notification[]
     auditLogs    AuditLog[]
 

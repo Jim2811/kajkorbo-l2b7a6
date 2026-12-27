@@ -1,11 +1,20 @@
 model Project{
     id            String   @id @default(uuid())
     organizationId String
+    teamId        String?
     name           String
     description    String?
     status         ProjectStatus @default(PLANNED) 
     createdAt      DateTime @default(now())
     updatedAt      DateTime @updatedAt
     deletedAt      DateTime?
+
+    organization Organization @relation(fields: [organizationId], references: [id])
+    team         Team?        @relation(fields: [teamId], references: [id])
+    sprints      Sprint[]
+    tasks        Task[]       @relation("ProjectTasks")
+
     @@index([organizationId], name: "organizationId_index")
+    @@index([teamId])
+    @@index([organizationId, status])
 }

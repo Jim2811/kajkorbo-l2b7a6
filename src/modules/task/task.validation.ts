@@ -53,3 +53,15 @@ export const requestSubtaskRevisionValidationSchema = z.object({
 export const reassignSubtaskValidationSchema = z.object({
 	assignedUserId: z.string().trim().min(1, "Assigned user ID is required"),
 });
+
+export const updateTaskStatusValidationSchema = z.object({
+	status: z.enum(["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]),
+});
+
+export const assignTaskValidationSchema = z.object({
+	assigneeId: z.string().trim().min(1, "Assignee ID is required"),
+});
+
+export const taskCommentValidationSchema = z.object({
+	content: z.string().trim().min(1, "Comment content is required"),
+});

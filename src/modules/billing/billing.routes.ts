@@ -30,3 +30,16 @@ billingRouter.post(
 	"/stripe/webhook",
 	billingController.stripeWebhookController,
 );
+
+billingRouter.post(
+	"/initiate",
+	auth(Role.ORG_OWNER, Role.ADMIN),
+	validateRequest(createCheckoutValidationSchema),
+	billingController.createCheckoutController,
+);
+
+billingRouter.get(
+	"/organizations/:organizationId/subscription",
+	auth(Role.ORG_OWNER, Role.ADMIN, Role.MANAGER),
+	billingController.getSubscriptionController,
+);

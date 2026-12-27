@@ -13,6 +13,7 @@ import type {
 	IReviewSubtaskPayload,
 	ISubmitSubtaskPayload,
 } from "./task.interface.js";
+import { uploadImage } from "../../lib/cloudinary.js";
 
 const createTask = async (ownerId: string, payload: ICreateTaskPayload) => {
 	const dueAt = new Date(payload.dueAt);
@@ -465,6 +466,214 @@ const reassignSubtask = async (
 	});
 };
 
+const listTasks = async (
+	userId: string,
+	options: {
+		organizationId?: string;
+		projectId?: string;
+		sprintId?: string;
+		status?: TaskStatus;
+		priority?: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+		assigneeId?: string;
+		sortBy?: "createdAt" | "dueAt" | "priority";
+		page: number;
+		limit: number;
+	},
+) => {
+	const memberships = await prisma.organizationMember.findMany({
+		where: { userId, status: "ACTIVE", deletedAt: null },
+		select: { organizationId: true },
+	});
+	const organizationIds = memberships.map((membership) => membership.organizationId);
+	if (organizationIds.length === 0) {
+		return { tasks: [], total: 0, page: options.page, limit: options.limit };
+	}
+	const where = {
+		deletedAt: null,
+		organizationId: options.organizationId
+			? options.organizationId
+			: { in: organizationIds },
+		...(options.projectId ? { projectId: options.projectId } : {}),
+		...(options.sprintId ? { sprintId: options.sprintId } : {}),
+		...(options.status ? { status: options.status } : {}),
+		...(options.priority ? { priority: options.priority } : {}),
+		...(options.assigneeId ? { assigneeId: options.assigneeId } : {}),
+	};
+	const [tasks, total] = await prisma.$transaction([
+		prisma.task.findMany({
+			where,
+			skip: (options.page - 1) * options.limit,
+			take: options.limit,
+			orderBy: options.sortBy ? { [options.sortBy]: "desc" } : { createdAt: "desc" },
+		}),
+		prisma.task.count({ where }),
+	]);
+	return { tasks, total, page: options.page, limit: options.limit };
+};
+
+const getTask = async (taskId: string, userId: string) => {
+	const task = await prisma.task.findFirst({
+		where: { id: taskId, deletedAt: null },
+		include: {
+			comments: { include: { user: { omit: { password: true } } }, orderBy: { createdAt: "asc" } },
+			attachments: { orderBy: { createdAt: "desc" } },
+			activityLogs: { orderBy: { createdAt: "desc" } },
+			subtasks: true,
+		},
+	});
+	if (!task) {
+		throw new AppError(404, "Task not found");
+	}
+	const membership = await prisma.organizationMember.findFirst({
+		where: {
+			organizationId: task.organizationId,
+			userId,
+			status: "ACTIVE",
+			deletedAt: null,
+		},
+	});
+	if (!membership) {
+		throw new AppError(403, "Task belongs to an organization you cannot access");
+	}
+	return task;
+};
+
+const updateTaskStatus = async (
+	taskId: string,
+	userId: string,
+	status: TaskStatus,
+) => {
+	const task = await prisma.task.findFirst({
+		where: { id: taskId, deletedAt: null },
+		include: { team: true },
+	});
+	if (!task) {
+		throw new AppError(404, "Task not found");
+	}
+	const allowed =
+		task.assigneeId === userId ||
+		task.team.leaderId === userId ||
+		task.creatorId === userId;
+	if (!allowed) {
+		throw new AppError(403, "Only the assignee, team leader, or creator can update task status");
+	}
+	const allowedTransitions: Partial<Record<TaskStatus, TaskStatus[]>> = {
+		[TaskStatus.TODO]: [TaskStatus.IN_PROGRESS],
+		[TaskStatus.IN_PROGRESS]: [TaskStatus.IN_REVIEW],
+		[TaskStatus.IN_REVIEW]: [TaskStatus.DONE, TaskStatus.IN_PROGRESS],
+	};
+	if (
+		task.status in allowedTransitions &&
+		!(allowedTransitions[task.status as TaskStatus] ?? []).includes(status)
+	) {
+		throw new AppError(409, "Invalid task status transition");
+	}
+	return prisma.$transaction(async (transaction) => {
+		const updated = await transaction.task.update({
+			where: { id: taskId },
+			data: {
+				status,
+				...(status === TaskStatus.DONE ? { completedAt: new Date() } : {}),
+			},
+		});
+		await transaction.taskActivityLog.create({
+			data: {
+				taskId,
+				userId,
+				action: "STATUS_CHANGED",
+				oldValue: task.status,
+				newValue: status,
+			},
+		});
+		return updated;
+	});
+};
+
+const assignTask = async (taskId: string, userId: string, assigneeId: string) => {
+	const task = await prisma.task.findFirst({
+		where: { id: taskId, deletedAt: null },
+		include: { team: true },
+	});
+	if (!task || task.team.leaderId !== userId) {
+		throw new AppError(403, "Only the team leader can assign this task");
+	}
+	const member = await prisma.teamMember.findFirst({
+		where: { teamId: task.teamId, userId: assigneeId, status: "ACTIVE", deletedAt: null },
+	});
+	if (!member) {
+		throw new AppError(409, "Assignee must be an active team member");
+	}
+	return prisma.$transaction(async (transaction) => {
+		const updated = await transaction.task.update({
+			where: { id: taskId },
+			data: { assigneeId },
+		});
+		await transaction.taskActivityLog.create({
+			data: { taskId, userId, action: "ASSIGNED", oldValue: task.assigneeId, newValue: assigneeId },
+		});
+		return updated;
+	});
+};
+
+const getMyTasks = async (userId: string, page = 1, limit = 20) => {
+	const where = { assigneeId: userId, deletedAt: null };
+	const [tasks, total] = await prisma.$transaction([
+		prisma.task.findMany({
+			where,
+			skip: (page - 1) * limit,
+			take: limit,
+			orderBy: { dueAt: "asc" },
+		}),
+		prisma.task.count({ where }),
+	]);
+	return { tasks, total, page, limit };
+};
+
+const createTaskComment = async (taskId: string, userId: string, content: string) => {
+	await getTask(taskId, userId);
+	return prisma.taskComment.create({ data: { taskId, userId, content } });
+};
+
+const listTaskComments = async (taskId: string, userId: string) => {
+	await getTask(taskId, userId);
+	return prisma.taskComment.findMany({
+		where: { taskId },
+		include: { user: { omit: { password: true } } },
+		orderBy: { createdAt: "asc" },
+	});
+};
+
+const createTaskAttachment = async (
+	taskId: string,
+	userId: string,
+	file: Express.Multer.File,
+) => {
+	await getTask(taskId, userId);
+	const uploaded = await uploadImage(file.buffer, "kajkorbo/task-attachments");
+	return prisma.taskAttachment.create({
+		data: {
+			taskId,
+			uploadedById: userId,
+			fileUrl: uploaded.secure_url,
+			fileName: file.originalname,
+		},
+	});
+};
+
+const deleteTask = async (taskId: string, userId: string) => {
+	const task = await prisma.task.findFirst({
+		where: { id: taskId, deletedAt: null },
+		include: { team: true },
+	});
+	if (!task || (task.creatorId !== userId && task.team.leaderId !== userId)) {
+		throw new AppError(403, "Only the creator or team leader can delete this task");
+	}
+	return prisma.task.update({
+		where: { id: taskId },
+		data: { deletedAt: new Date() },
+	});
+};
+
 export const taskService = {
 	createTask,
 	acceptTask,
@@ -474,4 +683,13 @@ export const taskService = {
 	submitSubtask,
 	reviewSubtask,
 	reassignSubtask,
+	listTasks,
+	getTask,
+	updateTaskStatus,
+	assignTask,
+	getMyTasks,
+	createTaskComment,
+	listTaskComments,
+	createTaskAttachment,
+	deleteTask,
 };

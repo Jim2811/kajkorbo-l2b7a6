@@ -26,6 +26,7 @@ export const updateOrganizationValidationSchema = z
 	});
 
 export const createTeamValidationSchema = z.object({
+	organizationId: z.string().trim().min(1).optional(),
 	name: z.string().trim().min(1, "Team name is required"),
 	description: z.string().trim().min(1).optional(),
 });

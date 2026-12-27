@@ -38,6 +38,11 @@ export type StripeWebhookEvent = Prisma.StripeWebhookEventModel
  */
 export type OrganizationEntitlement = Prisma.OrganizationEntitlementModel
 /**
+ * Model Subscription
+ * 
+ */
+export type Subscription = Prisma.SubscriptionModel
+/**
  * Model Complaint
  * 
  */
@@ -72,6 +77,26 @@ export type Project = Prisma.ProjectModel
  * 
  */
 export type Task = Prisma.TaskModel
+/**
+ * Model Sprint
+ * 
+ */
+export type Sprint = Prisma.SprintModel
+/**
+ * Model TaskComment
+ * 
+ */
+export type TaskComment = Prisma.TaskCommentModel
+/**
+ * Model TaskAttachment
+ * 
+ */
+export type TaskAttachment = Prisma.TaskAttachmentModel
+/**
+ * Model TaskActivityLog
+ * 
+ */
+export type TaskActivityLog = Prisma.TaskActivityLogModel
 /**
  * Model Subtask
  * 

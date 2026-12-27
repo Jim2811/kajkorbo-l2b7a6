@@ -74,5 +74,19 @@ authRouter.post(
 	authController.googleLoginController,
 );
 
+authRouter.post("/refresh-token", authController.refreshTokenController);
+authRouter.post(
+	"/logout",
+	auth(
+		Role.SUPER_ADMIN,
+		Role.ORG_OWNER,
+		Role.ORG_MEMBER,
+		Role.TEAM_LEADER,
+		Role.TEAM_MEMBER,
+		Role.USER,
+	),
+	authController.logoutController,
+);
+
 authRouter.post("/reset-password", authController.resetPassController);
 authRouter.post("/forgot-password", authController.forgotPassController);

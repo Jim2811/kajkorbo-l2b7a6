@@ -55,6 +55,7 @@ export const ModelName = {
   Payment: 'Payment',
   StripeWebhookEvent: 'StripeWebhookEvent',
   OrganizationEntitlement: 'OrganizationEntitlement',
+  Subscription: 'Subscription',
   Complaint: 'Complaint',
   Notification: 'Notification',
   Organization: 'Organization',
@@ -62,6 +63,10 @@ export const ModelName = {
   OrganizationMember: 'OrganizationMember',
   Project: 'Project',
   Task: 'Task',
+  Sprint: 'Sprint',
+  TaskComment: 'TaskComment',
+  TaskAttachment: 'TaskAttachment',
+  TaskActivityLog: 'TaskActivityLog',
   Subtask: 'Subtask',
   SubtaskSubmission: 'SubtaskSubmission',
   Team: 'Team',
@@ -102,12 +107,15 @@ export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typ
 export const PaymentScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
+  subscriptionId: 'subscriptionId',
   stripePaymentIntentId: 'stripePaymentIntentId',
   stripeCheckoutSessionId: 'stripeCheckoutSessionId',
   idempotencyKey: 'idempotencyKey',
   amount: 'amount',
   currency: 'currency',
   purchasedTeamCapacity: 'purchasedTeamCapacity',
+  provider: 'provider',
+  transactionId: 'transactionId',
   status: 'status',
   metadata: 'metadata',
   paidAt: 'paidAt',
@@ -138,6 +146,19 @@ export const OrganizationEntitlementScalarFieldEnum = {
 } as const
 
 export type OrganizationEntitlementScalarFieldEnum = (typeof OrganizationEntitlementScalarFieldEnum)[keyof typeof OrganizationEntitlementScalarFieldEnum]
+
+
+export const SubscriptionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  plan: 'plan',
+  status: 'status',
+  currentPeriodEnd: 'currentPeriodEnd',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SubscriptionScalarFieldEnum = (typeof SubscriptionScalarFieldEnum)[keyof typeof SubscriptionScalarFieldEnum]
 
 
 export const ComplaintScalarFieldEnum = {
@@ -221,6 +242,7 @@ export const OrganizationMemberScalarFieldEnum = {
   userId: 'userId',
   role: 'role',
   status: 'status',
+  joinedAt: 'joinedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
@@ -232,6 +254,7 @@ export type OrganizationMemberScalarFieldEnum = (typeof OrganizationMemberScalar
 export const ProjectScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
+  teamId: 'teamId',
   name: 'name',
   description: 'description',
   status: 'status',
@@ -247,7 +270,10 @@ export const TaskScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
   teamId: 'teamId',
+  projectId: 'projectId',
+  sprintId: 'sprintId',
   creatorId: 'creatorId',
+  assigneeId: 'assigneeId',
   title: 'title',
   description: 'description',
   priority: 'priority',
@@ -262,6 +288,58 @@ export const TaskScalarFieldEnum = {
 } as const
 
 export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
+
+
+export const SprintScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  name: 'name',
+  goal: 'goal',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type SprintScalarFieldEnum = (typeof SprintScalarFieldEnum)[keyof typeof SprintScalarFieldEnum]
+
+
+export const TaskCommentScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  userId: 'userId',
+  content: 'content',
+  createdAt: 'createdAt'
+} as const
+
+export type TaskCommentScalarFieldEnum = (typeof TaskCommentScalarFieldEnum)[keyof typeof TaskCommentScalarFieldEnum]
+
+
+export const TaskAttachmentScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  fileUrl: 'fileUrl',
+  fileName: 'fileName',
+  uploadedById: 'uploadedById',
+  createdAt: 'createdAt'
+} as const
+
+export type TaskAttachmentScalarFieldEnum = (typeof TaskAttachmentScalarFieldEnum)[keyof typeof TaskAttachmentScalarFieldEnum]
+
+
+export const TaskActivityLogScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  userId: 'userId',
+  action: 'action',
+  oldValue: 'oldValue',
+  newValue: 'newValue',
+  createdAt: 'createdAt'
+} as const
+
+export type TaskActivityLogScalarFieldEnum = (typeof TaskActivityLogScalarFieldEnum)[keyof typeof TaskActivityLogScalarFieldEnum]
 
 
 export const SubtaskScalarFieldEnum = {

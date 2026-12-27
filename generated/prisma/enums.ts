@@ -19,6 +19,7 @@ export type Provider = (typeof Provider)[keyof typeof Provider]
 
 export const PlanType = {
   FREE: 'FREE',
+  PRO: 'PRO',
   PREMIUM: 'PREMIUM',
   ENTERPRISE: 'ENTERPRISE'
 } as const
@@ -27,6 +28,9 @@ export type PlanType = (typeof PlanType)[keyof typeof PlanType]
 
 
 export const Role = {
+  ADMIN: 'ADMIN',
+  MANAGER: 'MANAGER',
+  MEMBER: 'MEMBER',
   USER: 'USER',
   SUPER_ADMIN: 'SUPER_ADMIN',
   ORG_OWNER: 'ORG_OWNER',
@@ -102,6 +106,9 @@ export type TeamMemberRole = (typeof TeamMemberRole)[keyof typeof TeamMemberRole
 
 
 export const TaskStatus = {
+  TODO: 'TODO',
+  IN_REVIEW: 'IN_REVIEW',
+  DONE: 'DONE',
   DRAFT: 'DRAFT',
   ASSIGNED: 'ASSIGNED',
   ACCEPTED: 'ACCEPTED',
@@ -187,3 +194,30 @@ export const ProjectStatus = {
 } as const
 
 export type ProjectStatus = (typeof ProjectStatus)[keyof typeof ProjectStatus]
+
+
+export const SprintStatus = {
+  PLANNED: 'PLANNED',
+  ACTIVE: 'ACTIVE',
+  COMPLETED: 'COMPLETED'
+} as const
+
+export type SprintStatus = (typeof SprintStatus)[keyof typeof SprintStatus]
+
+
+export const SubscriptionStatus = {
+  ACTIVE: 'ACTIVE',
+  EXPIRED: 'EXPIRED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type SubscriptionStatus = (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus]
+
+
+export const PaymentProvider = {
+  STRIPE: 'STRIPE',
+  SSLCOMMERZ: 'SSLCOMMERZ',
+  BKASH: 'BKASH'
+} as const
+
+export type PaymentProvider = (typeof PaymentProvider)[keyof typeof PaymentProvider]

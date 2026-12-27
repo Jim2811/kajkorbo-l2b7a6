@@ -5,11 +5,15 @@ enum Provider {
 
 enum PlanType {
     FREE
+    PRO
     PREMIUM
     ENTERPRISE
 }
 
 enum Role {
+    ADMIN
+    MANAGER
+    MEMBER
     USER
     SUPER_ADMIN
     ORG_OWNER
@@ -61,6 +65,9 @@ enum TeamMemberRole {
 }
 
 enum TaskStatus {
+    TODO
+    IN_REVIEW
+    DONE
     DRAFT
     ASSIGNED
     ACCEPTED
@@ -125,4 +132,22 @@ enum ProjectStatus {
     ON_HOLD
     COMPLETED
     ARCHIVED
+}
+
+enum SprintStatus {
+    PLANNED
+    ACTIVE
+    COMPLETED
+}
+
+enum SubscriptionStatus {
+    ACTIVE
+    EXPIRED
+    CANCELLED
+}
+
+enum PaymentProvider {
+    STRIPE
+    SSLCOMMERZ
+    BKASH
 }

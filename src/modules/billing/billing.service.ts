@@ -299,9 +299,29 @@ const getTeamCapacity = async (organizationId: string, ownerId: string) => {
 	});
 };
 
+const getSubscription = async (organizationId: string, ownerId: string) => {
+	const organization = await prisma.organization.findFirst({
+		where: { id: organizationId, ownerId, deletedAt: null },
+		select: { id: true, plan: true },
+	});
+	if (!organization) {
+		throw new AppError(403, "Only the organization owner can view subscription");
+	}
+	const subscription = await prisma.subscription.findUnique({
+		where: { organizationId },
+	});
+	return subscription ?? {
+		organizationId,
+		plan: organization.plan,
+		status: "ACTIVE",
+		currentPeriodEnd: null,
+	};
+};
+
 export const billingService = {
 	createCheckoutSession,
 	processWebhook,
 	listPayments,
 	getTeamCapacity,
+	getSubscription,
 };

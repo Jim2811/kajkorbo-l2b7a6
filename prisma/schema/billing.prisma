@@ -1,12 +1,15 @@
 model Payment {
     id                    String        @id @default(uuid())
     organizationId        String
+    subscriptionId        String?
     stripePaymentIntentId String?       @unique
     stripeCheckoutSessionId String?     @unique
     idempotencyKey        String        @unique
     amount                Int
     currency              String        @default("usd")
     purchasedTeamCapacity Int
+    provider              PaymentProvider @default(STRIPE)
+    transactionId         String?
     status                PaymentStatus @default(PENDING)
     metadata              Json?
     paidAt                DateTime?
@@ -14,6 +17,7 @@ model Payment {
     updatedAt             DateTime      @updatedAt
 
     organization Organization @relation(fields: [organizationId], references: [id])
+    subscription Subscription? @relation("SubscriptionPayments", fields: [subscriptionId], references: [id])
 
     @@index([organizationId, status])
 }
@@ -34,4 +38,19 @@ model OrganizationEntitlement {
     updatedAt             DateTime @updatedAt
 
     organization Organization @relation(fields: [organizationId], references: [id])
+}
+
+model Subscription {
+    id               String             @id @default(uuid())
+    organizationId   String             @unique
+    plan             PlanType           @default(FREE)
+    status           SubscriptionStatus @default(ACTIVE)
+    currentPeriodEnd DateTime?
+    createdAt        DateTime           @default(now())
+    updatedAt        DateTime           @updatedAt
+
+    organization Organization @relation(fields: [organizationId], references: [id])
+    payments     Payment[]    @relation("SubscriptionPayments")
+
+    @@index([organizationId, status])
 }

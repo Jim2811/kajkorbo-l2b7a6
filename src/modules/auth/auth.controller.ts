@@ -145,6 +145,61 @@ const resetPassController = catchAsync(async (req: Request, res: Response) => {
 		data: {},
 	});
 });
+const refreshTokenController = catchAsync(
+	async (req: Request, res: Response) => {
+		const refreshToken =
+			(req.cookies?.refreshToken as string | undefined) ??
+			(req.body?.refreshToken as string | undefined);
+		const result = await authService.refreshAccessToken(refreshToken);
+
+		res.cookie("accessToken", result.accessToken, {
+			httpOnly: true,
+			secure: process.env.NODE_ENV === "production",
+			sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+			maxAge: 1000 * 60 * 60 * 24,
+		});
+
+		sendResponse(res, {
+			statusCode: httpStatus.OK,
+			success: true,
+			message: "Access token refreshed successfully",
+			data: {
+				accessToken: result.accessToken,
+				refreshToken: result.refreshToken,
+				user: result.user,
+			},
+		});
+	},
+);
+
+const logoutController = catchAsync(async (req: Request, res: Response) => {
+	const refreshToken =
+		(req.cookies?.refreshToken as string | undefined) ??
+		(req.body?.refreshToken as string | undefined);
+	await authService.logout(refreshToken);
+	res.clearCookie("accessToken");
+	res.clearCookie("refreshToken");
+
+	sendResponse(res, {
+		statusCode: httpStatus.OK,
+		success: true,
+		message: "Logged out successfully",
+		data: {},
+	});
+});
+const myOrganizationsController = catchAsync(
+	async (req: Request, res: Response) => {
+		const organizations = await authService.getMyOrganizations(
+			req.user?.id as string,
+		);
+		sendResponse(res, {
+			statusCode: httpStatus.OK,
+			success: true,
+			message: "Organizations retrieved successfully",
+			data: { organizations },
+		});
+	},
+);
 export const authController = {
 	registerController,
 	verifyEmailController,
@@ -155,4 +210,7 @@ export const authController = {
 	googleLoginController,
 	forgotPassController,
 	resetPassController,
+	refreshTokenController,
+	logoutController,
+	myOrganizationsController,
 };

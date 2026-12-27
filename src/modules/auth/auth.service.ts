@@ -213,7 +213,6 @@ const updateProfile = async (
 			try {
 				await deleteImage(uploadedPublicId);
 			} catch {
-				// Preserve the original database error.
 			}
 		}
 		throw error;
@@ -378,6 +377,78 @@ const resetPassword = async (payload: IResetPassword) => {
 	return updatedUser;
 };
 
+const refreshAccessToken = async (refreshToken?: string) => {
+	if (!refreshToken) {
+		throw new AppError(401, "Refresh token is required");
+	}
+
+	const isRevoked = await redisClient.get(`revoked-refresh-token:${refreshToken}`);
+	if (isRevoked) {
+		throw new AppError(401, "Refresh token has been revoked");
+	}
+
+	const verifiedToken = jwtUtils.verifyToken(
+		refreshToken,
+		env.jwt_refresh_secret,
+	);
+	if (!verifiedToken.success) {
+		throw new AppError(401, "Invalid or expired refresh token");
+	}
+
+	const payload = verifiedToken.data as { id?: string; userId?: string };
+	const userId = payload.id ?? payload.userId;
+	if (!userId) {
+		throw new AppError(401, "Invalid refresh token");
+	}
+
+	const user = await prisma.uSER.findUnique({
+		where: { id: userId },
+		omit: { password: true },
+	});
+	if (!user || user.deletedAt || user.status !== "ACTIVE") {
+		throw new AppError(401, "User account is not active");
+	}
+
+	const accessToken = jwtUtils.createToken(
+		user,
+		env.jwt_access_secret,
+		env.jwt_access_expires_in,
+	);
+	return { accessToken, refreshToken, user };
+};
+
+const getMyOrganizations = async (userId: string) => {
+	return prisma.organization.findMany({
+		where: {
+			deletedAt: null,
+			members: {
+				some: {
+					userId,
+					status: "ACTIVE",
+					deletedAt: null,
+				},
+			},
+		},
+		include: {
+			members: {
+				where: { userId, deletedAt: null },
+				select: { id: true, role: true, status: true, joinedAt: true },
+			},
+		},
+		orderBy: { createdAt: "desc" },
+	});
+};
+
+const logout = async (refreshToken?: string) => {
+	if (refreshToken) {
+		await redisClient.set(
+			`revoked-refresh-token:${refreshToken}`,
+			"revoked",
+			{ EX: 7 * 24 * 60 * 60 },
+		);
+	}
+};
+
 export const authService = {
 	registerUserIntoDB,
 	verifyEmail,
@@ -388,4 +459,7 @@ export const authService = {
 	googleLogin,
 	forgotPassword,
 	resetPassword,
+	refreshAccessToken,
+	logout,
+	getMyOrganizations,
 };

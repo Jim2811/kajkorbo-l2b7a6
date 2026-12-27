@@ -558,6 +558,225 @@ const assignTeamLeader = async (
 	});
 };
 
+const getOrganization = async (organizationId: string, userId: string) => {
+	const organization = await prisma.organization.findFirst({
+		where: {
+			id: organizationId,
+			deletedAt: null,
+			members: {
+				some: {
+					userId,
+					status: MemberStatus.ACTIVE,
+					deletedAt: null,
+				},
+			},
+		},
+		include: {
+			members: {
+				where: { deletedAt: null, status: MemberStatus.ACTIVE },
+				include: { user: { omit: { password: true } } },
+			},
+		},
+	});
+	if (!organization) {
+		throw new AppError(404, "Organization not found");
+	}
+	return organization;
+};
+
+const listOrganizationMembers = async (
+	organizationId: string,
+	userId: string,
+	page = 1,
+	limit = 20,
+	search?: string,
+) => {
+	const ownerMembership = await prisma.organizationMember.findFirst({
+		where: {
+			organizationId,
+			userId,
+			status: MemberStatus.ACTIVE,
+			deletedAt: null,
+			role: { in: [Role.ORG_OWNER, Role.ADMIN] },
+		},
+	});
+	if (!ownerMembership) {
+		throw new AppError(403, "Only organization admins can list members");
+	}
+
+	const where = {
+		organizationId,
+		deletedAt: null,
+		...(search
+			? {
+					user: {
+						OR: [
+							{ name: { contains: search, mode: "insensitive" as const } },
+							{ email: { contains: search, mode: "insensitive" as const } },
+						],
+					},
+				}
+			: {}),
+	};
+	const [members, total] = await prisma.$transaction([
+		prisma.organizationMember.findMany({
+			where,
+			include: { user: { omit: { password: true } } },
+			skip: (page - 1) * limit,
+			take: limit,
+			orderBy: { createdAt: "desc" },
+		}),
+		prisma.organizationMember.count({ where }),
+	]);
+	return { members, total, page, limit };
+};
+
+const changeOrganizationMemberRole = async (
+	organizationId: string,
+	ownerId: string,
+	memberId: string,
+	role: Role,
+) => {
+	await prisma.organization.findFirstOrThrow({
+		where: { id: organizationId, ownerId, deletedAt: null },
+	});
+	const member = await prisma.organizationMember.findFirst({
+		where: { id: memberId, organizationId, deletedAt: null },
+	});
+	if (!member) {
+		throw new AppError(404, "Organization member not found");
+	}
+	return prisma.organizationMember.update({
+		where: { id: memberId },
+		data: { role },
+	});
+};
+
+const removeOrganizationMember = async (
+	organizationId: string,
+	ownerId: string,
+	memberId: string,
+) => {
+	await prisma.organization.findFirstOrThrow({
+		where: { id: organizationId, ownerId, deletedAt: null },
+	});
+	const member = await prisma.organizationMember.findFirst({
+		where: { id: memberId, organizationId, deletedAt: null },
+	});
+	if (!member) {
+		throw new AppError(404, "Organization member not found");
+	}
+	return prisma.organizationMember.update({
+		where: { id: memberId },
+		data: { status: MemberStatus.REMOVED, deletedAt: new Date() },
+	});
+};
+
+const listTeams = async (
+	organizationId: string,
+	userId: string,
+	page = 1,
+	limit = 20,
+) => {
+	await prisma.organizationMember.findFirstOrThrow({
+		where: {
+			organizationId,
+			userId,
+			status: MemberStatus.ACTIVE,
+			deletedAt: null,
+		},
+	});
+	const where = { organizationId, deletedAt: null };
+	const [teams, total] = await prisma.$transaction([
+		prisma.team.findMany({
+			where,
+			skip: (page - 1) * limit,
+			take: limit,
+			orderBy: { createdAt: "desc" },
+		}),
+		prisma.team.count({ where }),
+	]);
+	return { teams, total, page, limit };
+};
+
+const getTeam = async (teamId: string, userId: string) => {
+	const team = await prisma.team.findFirst({
+		where: { id: teamId, deletedAt: null },
+		include: { members: { where: { deletedAt: null } }, projects: true },
+	});
+	if (!team) {
+		throw new AppError(404, "Team not found");
+	}
+	await prisma.organizationMember.findFirstOrThrow({
+		where: {
+			organizationId: team.organizationId,
+			userId,
+			status: MemberStatus.ACTIVE,
+			deletedAt: null,
+		},
+	});
+	return team;
+};
+
+const updateTeam = async (
+	teamId: string,
+	userId: string,
+	payload: { name?: string; description?: string },
+) => {
+	const team = await prisma.team.findFirst({
+		where: { id: teamId, deletedAt: null },
+	});
+	if (!team) {
+		throw new AppError(404, "Team not found");
+	}
+	await prisma.organizationMember.findFirstOrThrow({
+		where: {
+			organizationId: team.organizationId,
+			userId,
+			status: MemberStatus.ACTIVE,
+			deletedAt: null,
+		},
+	});
+	return prisma.team.update({ where: { id: teamId }, data: payload });
+};
+
+const getDashboardStats = async (organizationId: string, ownerId: string) => {
+	await prisma.organization.findFirstOrThrow({
+		where: { id: organizationId, ownerId, deletedAt: null },
+	});
+	const [projects, tasks, members, teams] = await prisma.$transaction([
+		prisma.project.count({ where: { organizationId, deletedAt: null } }),
+		prisma.task.count({ where: { organizationId, deletedAt: null } }),
+		prisma.organizationMember.count({
+			where: { organizationId, status: MemberStatus.ACTIVE, deletedAt: null },
+		}),
+		prisma.team.count({ where: { organizationId, deletedAt: null } }),
+	]);
+	return { projectCount: projects, taskCount: tasks, memberCount: members, teamCount: teams };
+};
+
+const getAuditLogs = async (
+	organizationId: string,
+	ownerId: string,
+	page = 1,
+	limit = 20,
+) => {
+	await prisma.organization.findFirstOrThrow({
+		where: { id: organizationId, ownerId, deletedAt: null },
+	});
+	const where = { organizationId };
+	const [logs, total] = await prisma.$transaction([
+		prisma.auditLog.findMany({
+			where,
+			skip: (page - 1) * limit,
+			take: limit,
+			orderBy: { createdAt: "desc" },
+		}),
+		prisma.auditLog.count({ where }),
+	]);
+	return { logs, total, page, limit };
+};
+
 export const organizationService = {
 	createOrganization,
 	listPublicOrganizations,
@@ -569,4 +788,13 @@ export const organizationService = {
 	addTeamMember,
 	removeTeamMember,
 	assignTeamLeader,
+	getOrganization,
+	listOrganizationMembers,
+	changeOrganizationMemberRole,
+	removeOrganizationMember,
+	listTeams,
+	getTeam,
+	updateTeam,
+	getDashboardStats,
+	getAuditLogs,
 };

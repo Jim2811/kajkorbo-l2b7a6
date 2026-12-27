@@ -12,6 +12,7 @@ model Team {
     organization Organization @relation(fields: [organizationId], references: [id])
     leader       USER?        @relation("TeamLeader", fields: [leaderId], references: [id])
     members      TeamMember[]
+    projects     Project[]
     tasks        Task[]
     complaints   Complaint[]
 

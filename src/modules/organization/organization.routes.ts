@@ -15,6 +15,17 @@ import {
 export const organizationRouter = Router();
 
 organizationRouter.get(
+	"/:organizationId/admin/dashboard-stats",
+	auth(Role.ORG_OWNER, Role.ADMIN),
+	organizationController.dashboardStatsController,
+);
+organizationRouter.get(
+	"/:organizationId/admin/audit-logs",
+	auth(Role.ORG_OWNER, Role.ADMIN),
+	organizationController.auditLogsController,
+);
+
+organizationRouter.get(
 	"/public",
 	organizationController.listPublicOrganizationsController,
 );
@@ -28,9 +39,49 @@ organizationRouter.post(
 
 organizationRouter.post(
 	"/:organizationId/members",
-	auth(Role.ORG_OWNER),
+	auth(Role.ORG_OWNER, Role.ADMIN),
 	validateRequest(hireOrganizationMemberValidationSchema),
 	organizationController.hireOrganizationMemberController,
+);
+organizationRouter.post(
+	"/:organizationId/invite",
+	auth(Role.ORG_OWNER, Role.ADMIN),
+	validateRequest(hireOrganizationMemberValidationSchema),
+	organizationController.hireOrganizationMemberController,
+);
+organizationRouter.get(
+	"/:organizationId",
+	auth(
+		Role.ORG_OWNER,
+		Role.ORG_MEMBER,
+		Role.TEAM_LEADER,
+		Role.TEAM_MEMBER,
+		Role.ADMIN,
+		Role.MANAGER,
+		Role.MEMBER,
+	),
+	organizationController.getOrganizationController,
+);
+organizationRouter.get(
+	"/:organizationId/members",
+	auth(
+		Role.ORG_OWNER,
+		Role.ADMIN,
+		Role.MANAGER,
+		Role.ORG_MEMBER,
+		Role.TEAM_LEADER,
+	),
+	organizationController.listOrganizationMembersController,
+);
+organizationRouter.patch(
+	"/:organizationId/members/:memberId/role",
+	auth(Role.ORG_OWNER, Role.ADMIN),
+	organizationController.changeMemberRoleController,
+);
+organizationRouter.delete(
+	"/:organizationId/members/:memberId",
+	auth(Role.ORG_OWNER, Role.ADMIN),
+	organizationController.removeMemberController,
 );
 
 organizationRouter.patch(

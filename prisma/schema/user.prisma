@@ -23,6 +23,10 @@ model USER {
     teamMemberships   TeamMember[]
     ledTeams          Team[] @relation("TeamLeader")
     createdTasks      Task[] @relation("TaskCreator")
+    assignedTasks     Task[] @relation("TaskAssignee")
+    taskComments      TaskComment[] @relation("TaskCommentAuthor")
+    taskAttachments   TaskAttachment[] @relation("TaskAttachmentUploader")
+    taskActivities    TaskActivityLog[] @relation("TaskActivityUser")
     assignedSubtasks  Subtask[]
     submissions       SubtaskSubmission[]
     reviewedSubmissions SubtaskSubmission[] @relation("SubmissionReviewer")
