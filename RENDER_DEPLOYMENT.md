@@ -67,12 +67,9 @@ values with real credentials; use Render's secret input for sensitive values.
 | `SUPER_ADMIN_EMAIL` | Initial super-admin email |
 | `SUPER_ADMIN_PASS` | Strong initial super-admin password |
 | `REDIS_URL` | TLS-enabled Redis connection URL (`rediss://...`) for OTP and session-token storage |
-| `SMTP_HOST` | SMTP server hostname from your email provider |
-| `SMTP_PORT` | SMTP submission port supported by your provider and Render plan |
-| `SMTP_SECURE` | `true` for implicit TLS (usually port 465); otherwise `false` with required STARTTLS |
-| `SMTP_USER` | SMTP account username |
-| `SMTP_PASSWORD` | SMTP password or provider-issued app password, stored as a secret |
-| `SMTP_FROM` | Verified sender, e.g. `Kajkorbo <noreply@example.com>` |
+| `EMAIL_PROVIDER` | Set to `resend` for the Render Free deployment |
+| `RESEND_API_KEY` | Resend API key stored as a secret |
+| `EMAIL_FROM` | Sender on a domain verified with Resend, e.g. `Kajkorbo <noreply@example.com>` |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Rotated Cloudinary secret |
@@ -92,16 +89,17 @@ values with real credentials; use Render's secret input for sensitive values.
 | `REDIS_TLS` | Defaults to `false`; set `true` only when connecting to a TLS Redis endpoint using host/port |
 | `REDIS_HOST`, `REDIS_PORT` | Redis host/port when not using `REDIS_URL` |
 | `REDIS_USER`, `REDIS_PASSWORD` | Redis credentials when not using `REDIS_URL` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Use only with `EMAIL_PROVIDER=smtp` on a host/plan that permits SMTP |
 | `STRIPE_TEAM_CAPACITY_UNIT_AMOUNT` | Defaults to `1000` in the smallest currency unit |
 | `STRIPE_CURRENCY` | Defaults to `usd` |
 
-Kajkorbo sends verification, password-reset, and welcome emails through
-Nodemailer using the configured SMTP server. Use a provider-issued SMTP
-credential (for Gmail, use an App Password with 2-Step Verification enabled)
-and verify the sender address/domain with that provider. Render Free blocks
-outbound SMTP ports 465 and 587; use a deployment plan and SMTP port that allow
-your provider's connection before deploying. Do not put SMTP credentials in
-source control.
+The Render Blueprint uses the Resend HTTPS API because Render Free blocks
+outbound SMTP ports 465 and 587. Create a Resend API key, verify the sender
+domain, and set `EMAIL_FROM` to a sender on that domain. Do not put the API key
+in source control. For local Nodemailer testing, set `EMAIL_PROVIDER=smtp` and
+use a provider-issued SMTP credential (for Gmail, use an App Password with
+2-Step Verification enabled). SMTP deployment requires a host/plan that allows
+the provider's SMTP port.
 
 Render provides `PORT` automatically. Do not hard-code a production port.
 
@@ -191,10 +189,10 @@ Login first to populate the bearer token before running authenticated requests.
   plaintext Redis endpoint. Set `REDIS_TLS=false` for a plaintext host/port, or
   use the provider's `rediss://` URL for TLS. For host/port TLS, set
   `REDIS_TLS=true`.
-- **Verification email is not delivered:** verify `SMTP_HOST`, `SMTP_PORT`,
-  `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM`; check the
-  provider's delivery logs and ensure the deployment plan permits that SMTP
-  port. Registration returns an error when Nodemailer cannot deliver the code.
+- **Verification email is not delivered:** for Render Free, check
+  `EMAIL_PROVIDER=resend`, the `RESEND_API_KEY`, and that `EMAIL_FROM` belongs
+  to a verified sender domain; review Resend's delivery logs. For SMTP, verify
+  the SMTP settings and ensure the hosting plan permits that port.
 - **Login cookie not sent cross-site:** use HTTPS and `credentials: "include"`
   in the browser client. Alternatively, send the returned access token as a
   Bearer token.

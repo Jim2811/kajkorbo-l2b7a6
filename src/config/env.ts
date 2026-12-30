@@ -64,13 +64,32 @@ const stripeTeamCapacityUnitAmount = Number(
 	process.env.STRIPE_TEAM_CAPACITY_UNIT_AMOUNT ?? 1000,
 );
 
-const smtpUser = required("SMTP_USER");
-const smtpPassword = required("SMTP_PASSWORD");
-const smtpPort = optionalPort("SMTP_PORT", 587);
-const emailFrom = process.env.EMAIL_FROM ?? process.env.SMTP_FROM ?? smtpUser;
-if (!emailFrom) {
-	throw new Error("EMAIL_FROM or SMTP_FROM is required");
+const emailProvider =
+	process.env.EMAIL_PROVIDER ??
+	(process.env.RESEND_API_KEY ? "resend" : "smtp");
+if (emailProvider !== "resend" && emailProvider !== "smtp") {
+	throw new Error("EMAIL_PROVIDER must be resend or smtp");
 }
+
+const smtpUser = process.env.SMTP_USER;
+const smtpPassword = process.env.SMTP_PASSWORD;
+if (emailProvider === "smtp" && (!smtpUser || !smtpPassword)) {
+	throw new Error(
+		"SMTP_USER and SMTP_PASSWORD are required when EMAIL_PROVIDER is smtp",
+	);
+}
+const smtpPort = optionalPort("SMTP_PORT", 587);
+const emailFrom =
+	emailProvider === "resend"
+		? required("EMAIL_FROM")
+		: (process.env.SMTP_FROM ?? smtpUser);
+if (!emailFrom) {
+	throw new Error(
+		"SMTP_FROM or SMTP_USER is required when EMAIL_PROVIDER is smtp",
+	);
+}
+const resendApiKey =
+	emailProvider === "resend" ? required("RESEND_API_KEY") : undefined;
 
 if (
 	process.env.NODE_ENV === "production" &&
@@ -114,6 +133,8 @@ export const env = {
 	super_admin_email: required("SUPER_ADMIN_EMAIL"),
 	super_admin_pass: required("SUPER_ADMIN_PASS"),
 	email: {
+		provider: emailProvider,
+		resendApiKey,
 		from: emailFrom,
 	},
 	smtp: {

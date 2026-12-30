@@ -1,19 +1,22 @@
 import nodemailer from "nodemailer";
 import { env } from "../config/env.js";
 
-const transporter = nodemailer.createTransport({
-	host: env.smtp.host,
-	port: env.smtp.port,
-	secure: env.smtp.secure,
-	requireTLS: !env.smtp.secure,
-	auth: {
-		user: env.smtp.user,
-		pass: env.smtp.password,
-	},
-	connectionTimeout: 10_000,
-	greetingTimeout: 10_000,
-	socketTimeout: 20_000,
-});
+const transporter =
+	env.email.provider === "smtp"
+		? nodemailer.createTransport({
+				host: env.smtp.host,
+				port: env.smtp.port,
+				secure: env.smtp.secure,
+				requireTLS: !env.smtp.secure,
+				auth: {
+					user: env.smtp.user,
+					pass: env.smtp.password,
+				},
+				connectionTimeout: 10_000,
+				greetingTimeout: 10_000,
+				socketTimeout: 20_000,
+			})
+		: undefined;
 
 const deliverEmail = async (message: {
 	to: string;
@@ -21,6 +24,36 @@ const deliverEmail = async (message: {
 	text: string;
 	html: string;
 }) => {
+	if (env.email.provider === "resend") {
+		const response = await fetch("https://api.resend.com/emails", {
+			method: "POST",
+			headers: {
+				Authorization: `Bearer ${env.email.resendApiKey}`,
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({
+				from: env.email.from,
+				to: [message.to],
+				subject: message.subject,
+				text: message.text,
+				html: message.html,
+			}),
+			signal: AbortSignal.timeout(15_000),
+		});
+
+		if (!response.ok) {
+			const details = (await response.text()).slice(0, 400);
+			throw new Error(
+				`Resend email API returned ${response.status}: ${details}`,
+			);
+		}
+		return;
+	}
+
+	if (!transporter) {
+		throw new Error("SMTP transporter is not configured");
+	}
+
 	await transporter.sendMail({
 		from: env.email.from,
 		...message,
