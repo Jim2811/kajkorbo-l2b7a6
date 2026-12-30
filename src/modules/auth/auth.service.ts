@@ -33,6 +33,14 @@ const passwordResetOtpKey = (email: string) => `password-reset-otp:${email}`;
 const emailVerificationOtpKey = (email: string) =>
 	`email-verification-otp:${email}`;
 
+const sendVerificationOtp = async (email: string) => {
+	const verificationOtp = generateOtp();
+	await redisClient.set(emailVerificationOtpKey(email), verificationOtp, {
+		EX: EMAIL_VERIFICATION_OTP_TTL_SECONDS,
+	});
+	await sendEmailVerificationOtp(email, verificationOtp);
+};
+
 const registerUserIntoDB = async (payload: IRegisterUserPayload) => {
 	const { name, email, password, avatar } = payload;
 	const existingUser = await prisma.uSER.findUnique({
@@ -41,7 +49,30 @@ const registerUserIntoDB = async (payload: IRegisterUserPayload) => {
 		},
 	});
 	if (existingUser) {
-		throw new Error("User already exists");
+		if (existingUser.isVerified) {
+			throw new AppError(
+				409,
+				"An account with this email already exists. Please log in.",
+			);
+		}
+		if (existingUser.provider !== Provider.LOCAL || !existingUser.password) {
+			throw new AppError(
+				409,
+				"This email already has an account awaiting verification. Use its original sign-up method.",
+			);
+		}
+		if (!(await bcrypt.compare(password, existingUser.password))) {
+			throw new AppError(
+				409,
+				"This email already has an account awaiting verification. Use the original password to resend the code.",
+			);
+		}
+
+		await sendVerificationOtp(existingUser.email);
+		return prisma.uSER.findUnique({
+			where: { id: existingUser.id },
+			omit: { password: true },
+		});
 	}
 	const hashedPassword = await bcrypt.hash(password, 10);
 	const newUser = await prisma.uSER.create({
@@ -55,11 +86,7 @@ const registerUserIntoDB = async (payload: IRegisterUserPayload) => {
 		},
 	});
 
-	const verificationOtp = generateOtp();
-	await redisClient.set(emailVerificationOtpKey(email), verificationOtp, {
-		EX: EMAIL_VERIFICATION_OTP_TTL_SECONDS,
-	});
-	await sendEmailVerificationOtp(email, verificationOtp);
+	await sendVerificationOtp(email);
 
 	const user = await prisma.uSER.findUnique({
 		where: {

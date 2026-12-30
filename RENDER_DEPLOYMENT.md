@@ -66,8 +66,9 @@ values with real credentials; use Render's secret input for sensitive values.
 | `SUPER_ADMIN_NAME` | Initial super-admin display name |
 | `SUPER_ADMIN_EMAIL` | Initial super-admin email |
 | `SUPER_ADMIN_PASS` | Strong initial super-admin password |
-| `SMTP_USER` | Sender account for verification and password-reset mail |
-| `SMTP_PASSWORD` | SMTP/app password |
+| `EMAIL_PROVIDER` | Set to `resend` on Render Free; SMTP ports 465/587 are blocked |
+| `RESEND_API_KEY` | Resend API key stored as a secret |
+| `EMAIL_FROM` | Sender on a domain verified with Resend, e.g. `Kajkorbo <noreply@example.com>` |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Rotated Cloudinary secret |
@@ -84,13 +85,18 @@ values with real credentials; use Render's secret input for sensitive values.
 | `FRONTEND_URLS` | Exact frontend origins, comma-separated, no trailing slash |
 | `JWT_ACCESS_EXPIRES_IN` | Defaults to `1d` |
 | `JWT_REFRESH_EXPIRES_IN` | Defaults to `7d` |
-| `REDIS_URL` | Preferred Redis connection URL; use `rediss://` for TLS |
-| `REDIS_TLS` | `true` when connecting to a TLS Redis endpoint using host/port |
+| `REDIS_URL` | Preferred Redis connection URL; use `rediss://` for TLS and `redis://` for plaintext |
+| `REDIS_TLS` | Defaults to `false`; set `true` only when connecting to a TLS Redis endpoint using host/port |
 | `REDIS_HOST`, `REDIS_PORT` | Redis host/port when not using `REDIS_URL` |
 | `REDIS_USER`, `REDIS_PASSWORD` | Redis credentials when not using `REDIS_URL` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_FROM` | Defaults are in `.env.example` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Optional; use only with `EMAIL_PROVIDER=smtp` on a host that permits SMTP |
 | `STRIPE_TEAM_CAPACITY_UNIT_AMOUNT` | Defaults to `1000` in the smallest currency unit |
 | `STRIPE_CURRENCY` | Defaults to `usd` |
+
+For Resend, create an API key and verify the sending domain in Resend before
+deploying. Add the domain's requested DNS records, then set `EMAIL_FROM` to an
+address on that verified domain. Do not use the test sender for public signup;
+Resend restricts it to the account owner's email address.
 
 Render provides `PORT` automatically. Do not hard-code a production port.
 
@@ -168,6 +174,10 @@ Login first to populate the bearer token before running authenticated requests.
   frontend origin, without a trailing slash, then redeploy.
 - **Redis timeout:** verify `REDIS_URL` or host/port/credentials and TLS. The
   API can start without Redis, but production OTPs require a reachable Redis.
+- **Redis `wrong version number` / TLS record error:** TLS is enabled against a
+  plaintext Redis endpoint. Set `REDIS_TLS=false` for a plaintext host/port, or
+  use the provider's `rediss://` URL for TLS. For host/port TLS, set
+  `REDIS_TLS=true`.
 - **Login cookie not sent cross-site:** use HTTPS and `credentials: "include"`
   in the browser client. Alternatively, send the returned access token as a
   Bearer token.

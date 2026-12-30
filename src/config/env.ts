@@ -64,6 +64,29 @@ const stripeTeamCapacityUnitAmount = Number(
 	process.env.STRIPE_TEAM_CAPACITY_UNIT_AMOUNT ?? 1000,
 );
 
+const emailProvider =
+	process.env.EMAIL_PROVIDER ??
+	(process.env.RESEND_API_KEY ? "resend" : "smtp");
+if (emailProvider !== "resend" && emailProvider !== "smtp") {
+	throw new Error("EMAIL_PROVIDER must be resend or smtp");
+}
+
+const smtpUser = process.env.SMTP_USER;
+const smtpPassword = process.env.SMTP_PASSWORD;
+if (emailProvider === "smtp" && (!smtpUser || !smtpPassword)) {
+	throw new Error(
+		"SMTP_USER and SMTP_PASSWORD are required when EMAIL_PROVIDER is smtp",
+	);
+}
+
+const emailFrom = process.env.EMAIL_FROM ?? process.env.SMTP_FROM ?? smtpUser;
+if (!emailFrom) {
+	throw new Error("EMAIL_FROM is required when using Resend");
+}
+
+const resendApiKey =
+	emailProvider === "resend" ? required("RESEND_API_KEY") : undefined;
+
 if (
 	!Number.isInteger(stripeTeamCapacityUnitAmount) ||
 	stripeTeamCapacityUnitAmount <= 0
@@ -92,22 +115,22 @@ export const env = {
 		"REDIS_PORT",
 		Number(process.env.REEDIS_PORT ?? 6379),
 	),
-	redis_tls: optionalBoolean(
-		"REDIS_TLS",
-		!["localhost", "127.0.0.1", "::1"].includes(
-			process.env.REDIS_HOST ?? process.env.REEDIS_HOST ?? "localhost",
-		),
-	),
+	redis_tls: optionalBoolean("REDIS_TLS", false),
 	super_admin_name: required("SUPER_ADMIN_NAME"),
 	super_admin_email: required("SUPER_ADMIN_EMAIL"),
 	super_admin_pass: required("SUPER_ADMIN_PASS"),
+	email: {
+		provider: emailProvider,
+		resendApiKey,
+		from: emailFrom,
+	},
 	smtp: {
 		host: process.env.SMTP_HOST ?? "smtp.gmail.com",
 		port: optionalPort("SMTP_PORT", 587),
 		secure: optionalBoolean("SMTP_SECURE", false),
-		user: required("SMTP_USER"),
-		password: required("SMTP_PASSWORD"),
-		from: process.env.SMTP_FROM ?? required("SMTP_USER"),
+		user: smtpUser,
+		password: smtpPassword,
+		from: emailFrom,
 	},
 	cloudinary: {
 		cloudName: required("CLOUDINARY_CLOUD_NAME"),
