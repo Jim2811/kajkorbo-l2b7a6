@@ -117,6 +117,20 @@ Public. Verifies a user's email address.
 
 `otp` must be exactly six digits. Returns `200` with `data.user`.
 
+### `POST /auth/resend-verification`
+
+Public. Sends a replacement verification OTP when an unverified account exists
+for the supplied email. Requests are limited to one per email every 60 seconds.
+The response does not reveal whether the account exists.
+
+```json
+{
+  "email": "user@example.com"
+}
+```
+
+Returns `200` with a generic delivery message.
+
 ### `POST /auth/login`
 
 Public. Logs in with email and password. Sets authentication cookies and

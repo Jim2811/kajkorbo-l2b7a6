@@ -123,9 +123,17 @@ startup fails rather than silently promoting that account.
 
 ## 5. Configure Google OAuth and Stripe
 
-- Add the deployed frontend's exact origin to the Google OAuth authorized
-  JavaScript origins, and configure the redirect URI if the Google setup uses
-  one.
+- In Google Cloud Console, open the OAuth client whose ID is configured as
+  `GOOGLE_CLIENT_ID` in the backend. Add the exact frontend origins (including
+  scheme and hostname, without a path or trailing slash) to **Authorized
+  JavaScript origins**, for example `https://your-frontend.example.com` and
+  `http://localhost:3000` for local development.
+- Set the frontend's `NEXT_PUBLIC_GOOGLE_CLIENT_ID` to that same OAuth client
+  ID. The browser error `The given origin is not allowed for the given client
+  ID` means the current page origin is missing from that client's authorized
+  JavaScript origins; redeploy the frontend after changing its environment.
+- Configure an authorized redirect URI only if the OAuth client uses a
+  redirect-based flow.
 - Set Stripe's webhook endpoint to
   `https://YOUR-SERVICE.onrender.com/api/v1/billing/stripe/webhook`.
 - Subscribe to the Stripe events handled by this application and copy the

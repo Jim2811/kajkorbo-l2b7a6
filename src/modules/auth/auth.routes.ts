@@ -8,6 +8,7 @@ import {
 	googleLoginValidationSchema,
 	loginValidationSchema,
 	registerValidationSchema,
+	resendEmailVerificationValidationSchema,
 	updateProfileValidationSchema,
 	verifyEmailValidationSchema,
 } from "./auth.validation.js";
@@ -23,6 +24,11 @@ authRouter.post(
 	"/verify-email",
 	validateRequest(verifyEmailValidationSchema),
 	authController.verifyEmailController,
+);
+authRouter.post(
+	"/resend-verification",
+	validateRequest(resendEmailVerificationValidationSchema),
+	authController.resendEmailVerificationController,
 );
 authRouter.post(
 	"/login",

@@ -29,16 +29,27 @@ import type {
 
 const PASSWORD_RESET_OTP_TTL_SECONDS = 10 * 60;
 const EMAIL_VERIFICATION_OTP_TTL_SECONDS = 10 * 60;
+const EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS = 60;
 const passwordResetOtpKey = (email: string) => `password-reset-otp:${email}`;
 const emailVerificationOtpKey = (email: string) =>
 	`email-verification-otp:${email}`;
+const emailVerificationResendKey = (email: string) =>
+	`email-verification-resend:${email}`;
 
 const sendVerificationOtp = async (email: string) => {
 	const verificationOtp = generateOtp();
 	await redisClient.set(emailVerificationOtpKey(email), verificationOtp, {
 		EX: EMAIL_VERIFICATION_OTP_TTL_SECONDS,
 	});
-	await sendEmailVerificationOtp(email, verificationOtp);
+	try {
+		await sendEmailVerificationOtp(email, verificationOtp);
+	} catch (error) {
+		console.error("Failed to deliver email verification code", error);
+		throw new AppError(
+			503,
+			"Your account was created, but the verification email could not be sent. Please request a new code.",
+		);
+	}
 };
 
 const registerUserIntoDB = async (payload: IRegisterUserPayload) => {
@@ -98,6 +109,35 @@ const registerUserIntoDB = async (payload: IRegisterUserPayload) => {
 		},
 	});
 	return user;
+};
+
+const resendEmailVerificationOtp = async (email: string) => {
+	const cooldown = await redisClient.set(
+		emailVerificationResendKey(email),
+		"1",
+		{ EX: EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS, NX: true },
+	);
+	if (!cooldown) {
+		throw new AppError(
+			429,
+			"Please wait a minute before requesting another verification code.",
+		);
+	}
+
+	try {
+		const user = await prisma.uSER.findUnique({
+			where: { email },
+			select: { email: true, isVerified: true },
+		});
+		if (user && !user.isVerified) {
+			await sendVerificationOtp(user.email);
+		}
+	} catch (error) {
+		await redisClient.del(emailVerificationResendKey(email));
+		throw error;
+	}
+
+	return "If an unverified account exists for this email, a new code has been sent.";
 };
 
 const loginIntoDB = async (payload: { email: string; password: string }) => {
@@ -478,6 +518,7 @@ const logout = async (refreshToken?: string) => {
 
 export const authService = {
 	registerUserIntoDB,
+	resendEmailVerificationOtp,
 	verifyEmail,
 	loginIntoDB,
 	getMyProfile,

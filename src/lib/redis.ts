@@ -63,18 +63,23 @@ const connect = async () => {
 const set = async (
 	key: string,
 	value: string,
-	options?: { EX?: number },
-): Promise<string> => {
+	options?: { EX?: number; NX?: boolean },
+): Promise<string | null> => {
 	if (redisClient.isReady) {
 		try {
-			await redisClient.set(key, value, options);
-			memoryStore.delete(key);
-			return "OK";
+			const result = await redisClient.set(key, value, options);
+			if (result) {
+				memoryStore.delete(key);
+			}
+			return result;
 		} catch (error) {
-			console.warn("Redis SET failed; storing OTP in process memory.", error);
+			console.warn("Redis SET failed; storing key in process memory.", error);
 		}
 	}
 
+	if (options?.NX && getFromMemory(key) !== null) {
+		return null;
+	}
 	setInMemory(key, value, options?.EX);
 	return "OK";
 };

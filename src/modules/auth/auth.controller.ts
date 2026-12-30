@@ -27,6 +27,20 @@ const verifyEmailController = catchAsync(
 	},
 );
 
+const resendEmailVerificationController = catchAsync(
+	async (req: Request, res: Response) => {
+		const message = await authService.resendEmailVerificationOtp(
+			req.body.email,
+		);
+		sendResponse(res, {
+			success: true,
+			statusCode: httpStatus.OK,
+			message,
+			data: {},
+		});
+	},
+);
+
 const loginController = catchAsync(async (req: Request, res: Response) => {
 	const { user, accessToken, refreshToken } = await authService.loginIntoDB(
 		req.body,
@@ -203,6 +217,7 @@ const myOrganizationsController = catchAsync(
 export const authController = {
 	registerController,
 	verifyEmailController,
+	resendEmailVerificationController,
 	loginController,
 	meController,
 	updateProfileController,

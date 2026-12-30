@@ -21,6 +21,10 @@ export const verifyEmailValidationSchema = z.object({
 	otp: z.string().regex(/^\d{6}$/, "OTP must be a 6-digit number"),
 });
 
+export const resendEmailVerificationValidationSchema = z.object({
+	email: z.string().trim().email("A valid email address is required"),
+});
+
 export const updateProfileValidationSchema = z.object({
 	name: z.string().trim().min(1, "Name cannot be empty").optional(),
 });
