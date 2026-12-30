@@ -66,9 +66,13 @@ values with real credentials; use Render's secret input for sensitive values.
 | `SUPER_ADMIN_NAME` | Initial super-admin display name |
 | `SUPER_ADMIN_EMAIL` | Initial super-admin email |
 | `SUPER_ADMIN_PASS` | Strong initial super-admin password |
-| `EMAIL_PROVIDER` | Set to `resend` on Render Free; SMTP ports 465/587 are blocked |
-| `RESEND_API_KEY` | Resend API key stored as a secret |
-| `EMAIL_FROM` | Sender on a domain verified with Resend, e.g. `Kajkorbo <noreply@example.com>` |
+| `REDIS_URL` | TLS-enabled Redis connection URL (`rediss://...`) for OTP and session-token storage |
+| `SMTP_HOST` | SMTP server hostname from your email provider |
+| `SMTP_PORT` | SMTP submission port supported by your provider and Render plan |
+| `SMTP_SECURE` | `true` for implicit TLS (usually port 465); otherwise `false` with required STARTTLS |
+| `SMTP_USER` | SMTP account username |
+| `SMTP_PASSWORD` | SMTP password or provider-issued app password, stored as a secret |
+| `SMTP_FROM` | Verified sender, e.g. `Kajkorbo <noreply@example.com>` |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Rotated Cloudinary secret |
@@ -85,18 +89,19 @@ values with real credentials; use Render's secret input for sensitive values.
 | `FRONTEND_URLS` | Exact frontend origins, comma-separated, no trailing slash |
 | `JWT_ACCESS_EXPIRES_IN` | Defaults to `1d` |
 | `JWT_REFRESH_EXPIRES_IN` | Defaults to `7d` |
-| `REDIS_URL` | Preferred Redis connection URL; use `rediss://` for TLS and `redis://` for plaintext |
 | `REDIS_TLS` | Defaults to `false`; set `true` only when connecting to a TLS Redis endpoint using host/port |
 | `REDIS_HOST`, `REDIS_PORT` | Redis host/port when not using `REDIS_URL` |
 | `REDIS_USER`, `REDIS_PASSWORD` | Redis credentials when not using `REDIS_URL` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Optional; use only with `EMAIL_PROVIDER=smtp` on a host that permits SMTP |
 | `STRIPE_TEAM_CAPACITY_UNIT_AMOUNT` | Defaults to `1000` in the smallest currency unit |
 | `STRIPE_CURRENCY` | Defaults to `usd` |
 
-For Resend, create an API key and verify the sending domain in Resend before
-deploying. Add the domain's requested DNS records, then set `EMAIL_FROM` to an
-address on that verified domain. Do not use the test sender for public signup;
-Resend restricts it to the account owner's email address.
+Kajkorbo sends verification, password-reset, and welcome emails through
+Nodemailer using the configured SMTP server. Use a provider-issued SMTP
+credential (for Gmail, use an App Password with 2-Step Verification enabled)
+and verify the sender address/domain with that provider. Render Free blocks
+outbound SMTP ports 465 and 587; use a deployment plan and SMTP port that allow
+your provider's connection before deploying. Do not put SMTP credentials in
+source control.
 
 Render provides `PORT` automatically. Do not hard-code a production port.
 
@@ -112,10 +117,11 @@ For multiple frontends, separate exact origins with commas:
 https://app.example.com,https://admin.example.com
 ```
 
-The Redis in-memory fallback only lasts for the life of one process. It is not
-suitable for multiple instances or reliable email OTP delivery. Configure a
-hosted Redis instance for production OTP persistence. The Blueprint does not
-provision Redis; set `REDIS_URL` if using a hosted Redis provider.
+Redis is required at startup and is used for OTP expiration/rate limiting and
+revoked-token storage; there is no in-process fallback. The Blueprint does not
+provision Redis, so set `REDIS_URL` to a reachable hosted Redis instance before
+deploying. Use `rediss://` for TLS and ensure the Redis provider permits
+connections from the deployed service.
 
 On startup, the service creates the configured Super Admin if no Super Admin
 already exists. If `SUPER_ADMIN_EMAIL` already belongs to a non-admin account,
@@ -180,12 +186,15 @@ Login first to populate the bearer token before running authenticated requests.
   before starting the service.
 - **Browser CORS error:** verify `FRONTEND_URLS` exactly matches the deployed
   frontend origin, without a trailing slash, then redeploy.
-- **Redis timeout:** verify `REDIS_URL` or host/port/credentials and TLS. The
-  API can start without Redis, but production OTPs require a reachable Redis.
+- **Redis timeout or startup failure:** verify `REDIS_URL` or host/port/credentials and TLS.
 - **Redis `wrong version number` / TLS record error:** TLS is enabled against a
   plaintext Redis endpoint. Set `REDIS_TLS=false` for a plaintext host/port, or
   use the provider's `rediss://` URL for TLS. For host/port TLS, set
   `REDIS_TLS=true`.
+- **Verification email is not delivered:** verify `SMTP_HOST`, `SMTP_PORT`,
+  `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM`; check the
+  provider's delivery logs and ensure the deployment plan permits that SMTP
+  port. Registration returns an error when Nodemailer cannot deliver the code.
 - **Login cookie not sent cross-site:** use HTTPS and `credentials: "include"`
   in the browser client. Alternatively, send the returned access token as a
   Bearer token.

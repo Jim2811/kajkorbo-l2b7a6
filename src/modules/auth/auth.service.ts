@@ -44,6 +44,14 @@ const sendVerificationOtp = async (email: string) => {
 	try {
 		await sendEmailVerificationOtp(email, verificationOtp);
 	} catch (error) {
+		try {
+			await redisClient.del(emailVerificationOtpKey(email));
+		} catch (redisError) {
+			console.error(
+				"Failed to remove undelivered verification code",
+				redisError,
+			);
+		}
 		console.error("Failed to deliver email verification code", error);
 		throw new AppError(
 			503,

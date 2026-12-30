@@ -9,15 +9,8 @@ const main = async () => {
 	console.log("DB connected successfully");
 	await seedSuperAdmin();
 
-	try {
-		await redisClient.connect();
-		console.log("Redis Client connected");
-	} catch (error) {
-		console.warn(
-			"Redis unavailable. OTP verification will use temporary memory fallback.",
-			error,
-		);
-	}
+	await redisClient.connect();
+	console.log("Redis Client connected");
 
 	app.listen(env.port, "0.0.0.0", () => {
 		console.log(`Server running on port ${env.port}`);

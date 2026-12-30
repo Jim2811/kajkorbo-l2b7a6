@@ -579,6 +579,12 @@ Returns a payment and its organization in `data.payment`.
 
 - The API does not expose a separate refresh-token route. Clients should use
   the access token returned by login while it is valid.
+- Email verification, password reset, and welcome messages are sent through
+  Nodemailer using the configured SMTP environment variables. Registration
+  reports a delivery error if the verification message cannot be sent.
+- Redis is required at startup and stores verification/password-reset OTPs,
+  resend cooldowns, and revoked refresh tokens; OTPs are not stored in
+  process-local memory.
 - `POST /billing/stripe/webhook` must not be sent through a JSON body parser
   before signature verification; the server already configures this route to
   receive Stripe's raw request body.
