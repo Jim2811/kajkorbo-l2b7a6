@@ -1,0 +1,15 @@
+$kind: http-request
+name: PATCH /organizations/teams/{teamId}/leader
+description: ""
+url: "{{baseUrl}}/organizations/teams/{{teamId}}/leader"
+method: PATCH
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "userId": ""
+    }
+order: 11000

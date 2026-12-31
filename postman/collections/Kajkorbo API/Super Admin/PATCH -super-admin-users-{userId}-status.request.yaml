@@ -1,0 +1,14 @@
+$kind: http-request
+name: PATCH /super-admin/users/{userId}/status
+url: "{{baseUrl}}/super-admin/users/{{userId}}/status"
+method: PATCH
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "ACTIVE"
+    }
+order: 4000

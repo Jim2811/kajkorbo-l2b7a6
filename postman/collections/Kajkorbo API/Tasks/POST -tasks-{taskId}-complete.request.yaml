@@ -1,0 +1,7 @@
+$kind: http-request
+name: POST /tasks/{taskId}/complete
+url: "{{baseUrl}}/tasks/{{taskId}}/complete"
+method: POST
+headers:
+  Accept: application/json
+order: 4000

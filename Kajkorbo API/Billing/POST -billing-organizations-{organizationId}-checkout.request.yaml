@@ -1,0 +1,16 @@
+$kind: http-request
+name: POST /billing/organizations/{organizationId}/checkout
+description: ""
+url: "{{baseUrl}}/billing/organizations/{{organizationId}}/checkout"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Idempotency-Key: postman-checkout-001
+body:
+  type: json
+  content: |-
+    {
+      "additionalTeamCapacity": 5
+    }
+order: 2000

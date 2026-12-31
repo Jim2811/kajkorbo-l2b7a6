@@ -1,0 +1,14 @@
+$kind: http-request
+name: POST /tasks/{taskId}/reject
+url: "{{baseUrl}}/tasks/{{taskId}}/reject"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "reason": ""
+    }
+order: 3000

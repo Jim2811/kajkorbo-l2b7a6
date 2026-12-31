@@ -34,6 +34,7 @@ export type USERMinAggregateOutputType = {
   avatarPublicId: string | null
   provider: $Enums.Provider | null
   role: $Enums.Role | null
+  canCreateOrganization: boolean | null
   status: $Enums.AccountStatus | null
   isVerified: boolean | null
   bannedAt: Date | null
@@ -53,6 +54,7 @@ export type USERMaxAggregateOutputType = {
   avatarPublicId: string | null
   provider: $Enums.Provider | null
   role: $Enums.Role | null
+  canCreateOrganization: boolean | null
   status: $Enums.AccountStatus | null
   isVerified: boolean | null
   bannedAt: Date | null
@@ -72,6 +74,7 @@ export type USERCountAggregateOutputType = {
   avatarPublicId: number
   provider: number
   role: number
+  canCreateOrganization: number
   status: number
   isVerified: number
   bannedAt: number
@@ -93,6 +96,7 @@ export type USERMinAggregateInputType = {
   avatarPublicId?: true
   provider?: true
   role?: true
+  canCreateOrganization?: true
   status?: true
   isVerified?: true
   bannedAt?: true
@@ -112,6 +116,7 @@ export type USERMaxAggregateInputType = {
   avatarPublicId?: true
   provider?: true
   role?: true
+  canCreateOrganization?: true
   status?: true
   isVerified?: true
   bannedAt?: true
@@ -131,6 +136,7 @@ export type USERCountAggregateInputType = {
   avatarPublicId?: true
   provider?: true
   role?: true
+  canCreateOrganization?: true
   status?: true
   isVerified?: true
   bannedAt?: true
@@ -223,6 +229,7 @@ export type USERGroupByOutputType = {
   avatarPublicId: string | null
   provider: $Enums.Provider
   role: $Enums.Role
+  canCreateOrganization: boolean
   status: $Enums.AccountStatus
   isVerified: boolean
   bannedAt: Date | null
@@ -263,6 +270,7 @@ export type USERWhereInput = {
   avatarPublicId?: Prisma.StringNullableFilter<"USER"> | string | null
   provider?: Prisma.EnumProviderFilter<"USER"> | $Enums.Provider
   role?: Prisma.EnumRoleFilter<"USER"> | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFilter<"USER"> | boolean
   status?: Prisma.EnumAccountStatusFilter<"USER"> | $Enums.AccountStatus
   isVerified?: Prisma.BoolFilter<"USER"> | boolean
   bannedAt?: Prisma.DateTimeNullableFilter<"USER"> | Date | string | null
@@ -301,6 +309,7 @@ export type USEROrderByWithRelationInput = {
   avatarPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
   provider?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  canCreateOrganization?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isVerified?: Prisma.SortOrder
   bannedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -342,6 +351,7 @@ export type USERWhereUniqueInput = Prisma.AtLeast<{
   avatarPublicId?: Prisma.StringNullableFilter<"USER"> | string | null
   provider?: Prisma.EnumProviderFilter<"USER"> | $Enums.Provider
   role?: Prisma.EnumRoleFilter<"USER"> | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFilter<"USER"> | boolean
   status?: Prisma.EnumAccountStatusFilter<"USER"> | $Enums.AccountStatus
   isVerified?: Prisma.BoolFilter<"USER"> | boolean
   bannedAt?: Prisma.DateTimeNullableFilter<"USER"> | Date | string | null
@@ -380,6 +390,7 @@ export type USEROrderByWithAggregationInput = {
   avatarPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
   provider?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  canCreateOrganization?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isVerified?: Prisma.SortOrder
   bannedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -405,6 +416,7 @@ export type USERScalarWhereWithAggregatesInput = {
   avatarPublicId?: Prisma.StringNullableWithAggregatesFilter<"USER"> | string | null
   provider?: Prisma.EnumProviderWithAggregatesFilter<"USER"> | $Enums.Provider
   role?: Prisma.EnumRoleWithAggregatesFilter<"USER"> | $Enums.Role
+  canCreateOrganization?: Prisma.BoolWithAggregatesFilter<"USER"> | boolean
   status?: Prisma.EnumAccountStatusWithAggregatesFilter<"USER"> | $Enums.AccountStatus
   isVerified?: Prisma.BoolWithAggregatesFilter<"USER"> | boolean
   bannedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"USER"> | Date | string | null
@@ -424,6 +436,7 @@ export type USERCreateInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -462,6 +475,7 @@ export type USERUncheckedCreateInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -500,6 +514,7 @@ export type USERUpdateInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -538,6 +553,7 @@ export type USERUncheckedUpdateInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -576,6 +592,7 @@ export type USERCreateManyInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -595,6 +612,7 @@ export type USERUpdateManyMutationInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -614,6 +632,7 @@ export type USERUncheckedUpdateManyInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -643,6 +662,7 @@ export type USERCountOrderByAggregateInput = {
   avatarPublicId?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  canCreateOrganization?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isVerified?: Prisma.SortOrder
   bannedAt?: Prisma.SortOrder
@@ -662,6 +682,7 @@ export type USERMaxOrderByAggregateInput = {
   avatarPublicId?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  canCreateOrganization?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isVerified?: Prisma.SortOrder
   bannedAt?: Prisma.SortOrder
@@ -681,6 +702,7 @@ export type USERMinOrderByAggregateInput = {
   avatarPublicId?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  canCreateOrganization?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isVerified?: Prisma.SortOrder
   bannedAt?: Prisma.SortOrder
@@ -986,6 +1008,7 @@ export type USERCreateWithoutAuditLogsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -1023,6 +1046,7 @@ export type USERUncheckedCreateWithoutAuditLogsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -1076,6 +1100,7 @@ export type USERUpdateWithoutAuditLogsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1113,6 +1138,7 @@ export type USERUncheckedUpdateWithoutAuditLogsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1150,6 +1176,7 @@ export type USERCreateWithoutComplaintsFiledInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -1187,6 +1214,7 @@ export type USERUncheckedCreateWithoutComplaintsFiledInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -1229,6 +1257,7 @@ export type USERCreateWithoutComplaintsAgainstInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -1266,6 +1295,7 @@ export type USERUncheckedCreateWithoutComplaintsAgainstInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -1308,6 +1338,7 @@ export type USERCreateWithoutComplaintsReviewedInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -1345,6 +1376,7 @@ export type USERUncheckedCreateWithoutComplaintsReviewedInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -1398,6 +1430,7 @@ export type USERUpdateWithoutComplaintsFiledInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1435,6 +1468,7 @@ export type USERUncheckedUpdateWithoutComplaintsFiledInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1483,6 +1517,7 @@ export type USERUpdateWithoutComplaintsAgainstInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1520,6 +1555,7 @@ export type USERUncheckedUpdateWithoutComplaintsAgainstInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1568,6 +1604,7 @@ export type USERUpdateWithoutComplaintsReviewedInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1605,6 +1642,7 @@ export type USERUncheckedUpdateWithoutComplaintsReviewedInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1642,6 +1680,7 @@ export type USERCreateWithoutNotificationsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -1679,6 +1718,7 @@ export type USERUncheckedCreateWithoutNotificationsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -1732,6 +1772,7 @@ export type USERUpdateWithoutNotificationsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1769,6 +1810,7 @@ export type USERUncheckedUpdateWithoutNotificationsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1806,6 +1848,7 @@ export type USERCreateWithoutOwnedOrganizationInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -1843,6 +1886,7 @@ export type USERUncheckedCreateWithoutOwnedOrganizationInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -1896,6 +1940,7 @@ export type USERUpdateWithoutOwnedOrganizationInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1933,6 +1978,7 @@ export type USERUncheckedUpdateWithoutOwnedOrganizationInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1970,6 +2016,7 @@ export type USERCreateWithoutInvitationsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -2007,6 +2054,7 @@ export type USERUncheckedCreateWithoutInvitationsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -2049,6 +2097,7 @@ export type USERCreateWithoutSentInvitationsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -2086,6 +2135,7 @@ export type USERUncheckedCreateWithoutSentInvitationsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -2139,6 +2189,7 @@ export type USERUpdateWithoutInvitationsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2176,6 +2227,7 @@ export type USERUncheckedUpdateWithoutInvitationsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2224,6 +2276,7 @@ export type USERUpdateWithoutSentInvitationsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2261,6 +2314,7 @@ export type USERUncheckedUpdateWithoutSentInvitationsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2298,6 +2352,7 @@ export type USERCreateWithoutMembershipsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -2335,6 +2390,7 @@ export type USERUncheckedCreateWithoutMembershipsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -2388,6 +2444,7 @@ export type USERUpdateWithoutMembershipsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2425,6 +2482,7 @@ export type USERUncheckedUpdateWithoutMembershipsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2462,6 +2520,7 @@ export type USERCreateWithoutCreatedTasksInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -2499,6 +2558,7 @@ export type USERUncheckedCreateWithoutCreatedTasksInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -2541,6 +2601,7 @@ export type USERCreateWithoutAssignedTasksInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -2578,6 +2639,7 @@ export type USERUncheckedCreateWithoutAssignedTasksInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -2631,6 +2693,7 @@ export type USERUpdateWithoutCreatedTasksInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2668,6 +2731,7 @@ export type USERUncheckedUpdateWithoutCreatedTasksInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2716,6 +2780,7 @@ export type USERUpdateWithoutAssignedTasksInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2753,6 +2818,7 @@ export type USERUncheckedUpdateWithoutAssignedTasksInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2790,6 +2856,7 @@ export type USERCreateWithoutTaskCommentsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -2827,6 +2894,7 @@ export type USERUncheckedCreateWithoutTaskCommentsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -2880,6 +2948,7 @@ export type USERUpdateWithoutTaskCommentsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2917,6 +2986,7 @@ export type USERUncheckedUpdateWithoutTaskCommentsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2954,6 +3024,7 @@ export type USERCreateWithoutTaskAttachmentsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -2991,6 +3062,7 @@ export type USERUncheckedCreateWithoutTaskAttachmentsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -3044,6 +3116,7 @@ export type USERUpdateWithoutTaskAttachmentsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3081,6 +3154,7 @@ export type USERUncheckedUpdateWithoutTaskAttachmentsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3118,6 +3192,7 @@ export type USERCreateWithoutTaskActivitiesInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -3155,6 +3230,7 @@ export type USERUncheckedCreateWithoutTaskActivitiesInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -3208,6 +3284,7 @@ export type USERUpdateWithoutTaskActivitiesInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3245,6 +3322,7 @@ export type USERUncheckedUpdateWithoutTaskActivitiesInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3282,6 +3360,7 @@ export type USERCreateWithoutAssignedSubtasksInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -3319,6 +3398,7 @@ export type USERUncheckedCreateWithoutAssignedSubtasksInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -3372,6 +3452,7 @@ export type USERUpdateWithoutAssignedSubtasksInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3409,6 +3490,7 @@ export type USERUncheckedUpdateWithoutAssignedSubtasksInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3446,6 +3528,7 @@ export type USERCreateWithoutSubmissionsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -3483,6 +3566,7 @@ export type USERUncheckedCreateWithoutSubmissionsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -3525,6 +3609,7 @@ export type USERCreateWithoutReviewedSubmissionsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -3562,6 +3647,7 @@ export type USERUncheckedCreateWithoutReviewedSubmissionsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -3615,6 +3701,7 @@ export type USERUpdateWithoutSubmissionsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3652,6 +3739,7 @@ export type USERUncheckedUpdateWithoutSubmissionsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3700,6 +3788,7 @@ export type USERUpdateWithoutReviewedSubmissionsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3737,6 +3826,7 @@ export type USERUncheckedUpdateWithoutReviewedSubmissionsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3774,6 +3864,7 @@ export type USERCreateWithoutLedTeamsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -3811,6 +3902,7 @@ export type USERUncheckedCreateWithoutLedTeamsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -3864,6 +3956,7 @@ export type USERUpdateWithoutLedTeamsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3901,6 +3994,7 @@ export type USERUncheckedUpdateWithoutLedTeamsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3938,6 +4032,7 @@ export type USERCreateWithoutTeamMembershipsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -3975,6 +4070,7 @@ export type USERUncheckedCreateWithoutTeamMembershipsInput = {
   avatarPublicId?: string | null
   provider?: $Enums.Provider
   role?: $Enums.Role
+  canCreateOrganization?: boolean
   status?: $Enums.AccountStatus
   isVerified?: boolean
   bannedAt?: Date | string | null
@@ -4028,6 +4124,7 @@ export type USERUpdateWithoutTeamMembershipsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4065,6 +4162,7 @@ export type USERUncheckedUpdateWithoutTeamMembershipsInput = {
   avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.EnumProviderFieldUpdateOperationsInput | $Enums.Provider
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  canCreateOrganization?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumAccountStatusFieldUpdateOperationsInput | $Enums.AccountStatus
   isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   bannedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4286,6 +4384,7 @@ export type USERSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   avatarPublicId?: boolean
   provider?: boolean
   role?: boolean
+  canCreateOrganization?: boolean
   status?: boolean
   isVerified?: boolean
   bannedAt?: boolean
@@ -4325,6 +4424,7 @@ export type USERSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   avatarPublicId?: boolean
   provider?: boolean
   role?: boolean
+  canCreateOrganization?: boolean
   status?: boolean
   isVerified?: boolean
   bannedAt?: boolean
@@ -4344,6 +4444,7 @@ export type USERSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   avatarPublicId?: boolean
   provider?: boolean
   role?: boolean
+  canCreateOrganization?: boolean
   status?: boolean
   isVerified?: boolean
   bannedAt?: boolean
@@ -4363,6 +4464,7 @@ export type USERSelectScalar = {
   avatarPublicId?: boolean
   provider?: boolean
   role?: boolean
+  canCreateOrganization?: boolean
   status?: boolean
   isVerified?: boolean
   bannedAt?: boolean
@@ -4372,7 +4474,7 @@ export type USERSelectScalar = {
   deletedAt?: boolean
 }
 
-export type USEROmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "password" | "googleId" | "avatar" | "avatarPublicId" | "provider" | "role" | "status" | "isVerified" | "bannedAt" | "bannedReason" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["uSER"]>
+export type USEROmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "password" | "googleId" | "avatar" | "avatarPublicId" | "provider" | "role" | "canCreateOrganization" | "status" | "isVerified" | "bannedAt" | "bannedReason" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["uSER"]>
 export type USERInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ownedOrganization?: boolean | Prisma.USER$ownedOrganizationArgs<ExtArgs>
   memberships?: boolean | Prisma.USER$membershipsArgs<ExtArgs>
@@ -4431,6 +4533,7 @@ export type $USERPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     avatarPublicId: string | null
     provider: $Enums.Provider
     role: $Enums.Role
+    canCreateOrganization: boolean
     status: $Enums.AccountStatus
     isVerified: boolean
     bannedAt: Date | null
@@ -4889,6 +4992,7 @@ export interface USERFieldRefs {
   readonly avatarPublicId: Prisma.FieldRef<"USER", 'String'>
   readonly provider: Prisma.FieldRef<"USER", 'Provider'>
   readonly role: Prisma.FieldRef<"USER", 'Role'>
+  readonly canCreateOrganization: Prisma.FieldRef<"USER", 'Boolean'>
   readonly status: Prisma.FieldRef<"USER", 'AccountStatus'>
   readonly isVerified: Prisma.FieldRef<"USER", 'Boolean'>
   readonly bannedAt: Prisma.FieldRef<"USER", 'DateTime'>

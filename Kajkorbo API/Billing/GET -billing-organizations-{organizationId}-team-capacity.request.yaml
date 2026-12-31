@@ -1,0 +1,8 @@
+$kind: http-request
+name: GET /billing/organizations/{organizationId}/team-capacity
+description: ""
+url: "{{baseUrl}}/billing/organizations/{{organizationId}}/team-capacity"
+method: GET
+headers:
+  Accept: application/json
+order: 1000

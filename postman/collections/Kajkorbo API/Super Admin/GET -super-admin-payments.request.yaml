@@ -1,0 +1,11 @@
+$kind: http-request
+name: GET /super-admin/payments
+url: "{{baseUrl}}/super-admin/payments"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: organizationId
+    value: ""
+    disabled: true
+order: 11000

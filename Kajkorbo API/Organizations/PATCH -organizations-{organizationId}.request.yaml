@@ -1,0 +1,9 @@
+$kind: http-request
+name: PATCH /organizations/{organizationId}
+description: ""
+url: "{{baseUrl}}/organizations/{{organizationId}}"
+method: PATCH
+headers:
+  Accept: application/json
+  Content-Type: application/json
+order: 4000

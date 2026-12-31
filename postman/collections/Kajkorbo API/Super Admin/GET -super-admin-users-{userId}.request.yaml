@@ -1,0 +1,7 @@
+$kind: http-request
+name: GET /super-admin/users/{userId}
+url: "{{baseUrl}}/super-admin/users/{{userId}}"
+method: GET
+headers:
+  Accept: application/json
+order: 3000

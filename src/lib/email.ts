@@ -110,3 +110,22 @@ export const sendWelcomeEmail = async (email: string, name: string) => {
 		`,
 	});
 };
+
+export const sendOrganizationInvitation = async (
+	email: string,
+	organizationName: string,
+	invitationUrl: string,
+) => {
+	const safeOrganizationName = escapeHtml(organizationName);
+	const safeInvitationUrl = escapeHtml(invitationUrl);
+	await deliverEmail({
+		to: email,
+		subject: `Invitation to join ${organizationName} on Kajkorbo`,
+		text: `You have been invited to join ${organizationName} on Kajkorbo. Accept the invitation: ${invitationUrl}`,
+		html: `
+			<p>You have been invited to join <strong>${safeOrganizationName}</strong> on Kajkorbo.</p>
+			<p><a href="${safeInvitationUrl}">Accept the invitation</a></p>
+			<p>This invitation expires in seven days.</p>
+		`,
+	});
+};

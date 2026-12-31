@@ -8,6 +8,7 @@ model USER {
     avatarPublicId String?
     provider    Provider    @default(LOCAL)
     role Role @default(USER)
+    canCreateOrganization Boolean @default(true)
     status      AccountStatus @default(ACTIVE)
     isVerified  Boolean     @default(false)
     bannedAt    DateTime?

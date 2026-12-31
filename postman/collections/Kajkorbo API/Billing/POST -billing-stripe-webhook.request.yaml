@@ -1,0 +1,9 @@
+$kind: http-request
+name: POST /billing/stripe/webhook
+url: "{{baseUrl}}/billing/stripe/webhook"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  stripe-signature: ""
+order: 4000

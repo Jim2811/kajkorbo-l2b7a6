@@ -1,0 +1,8 @@
+$kind: http-request
+name: GET /super-admin/organizations/{organizationId}
+description: ""
+url: "{{baseUrl}}/super-admin/organizations/{{organizationId}}"
+method: GET
+headers:
+  Accept: application/json
+order: 6000

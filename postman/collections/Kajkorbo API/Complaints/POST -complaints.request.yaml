@@ -1,0 +1,17 @@
+$kind: http-request
+name: POST /complaints
+url: "{{baseUrl}}/complaints"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "organizationId": "",
+      "reportedUserId": "",
+      "category": "",
+      "description": ""
+    }
+order: 1000

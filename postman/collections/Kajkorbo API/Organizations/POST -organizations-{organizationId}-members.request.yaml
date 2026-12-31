@@ -1,0 +1,14 @@
+$kind: http-request
+name: POST /organizations/{organizationId}/members
+url: "{{baseUrl}}/organizations/{{organizationId}}/members"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "test@example.com"
+    }
+order: 3000

@@ -1,0 +1,8 @@
+$kind: http-request
+name: PATCH /auth/profile
+description: ""
+url: "{{baseUrl}}/auth/profile"
+method: PATCH
+headers:
+  Accept: application/json
+order: 7000

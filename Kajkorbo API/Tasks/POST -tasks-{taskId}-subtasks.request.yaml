@@ -1,0 +1,18 @@
+$kind: http-request
+name: POST /tasks/{taskId}/subtasks
+description: ""
+url: "{{baseUrl}}/tasks/{{taskId}}/subtasks"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "assignedUserId": "",
+      "title": "",
+      "description": "",
+      "dueAt": "2026-12-01T12:00:00.000Z"
+    }
+order: 5000

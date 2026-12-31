@@ -28,6 +28,21 @@ const hireOrganizationMemberController = catchAsync(async (req: Request, res: Re
 	sendResponse(res, { success: true, statusCode: httpStatus.CREATED, message: "Organization invitation created successfully", data: { invitation } });
 });
 
+const acceptOrganizationInvitationController = catchAsync(
+	async (req: Request, res: Response) => {
+		const result = await organizationService.acceptOrganizationInvitation(
+			req.params.token as string,
+			req.user?.id as string,
+		);
+		sendResponse(res, {
+			success: true,
+			statusCode: httpStatus.OK,
+			message: "Organization invitation accepted successfully",
+			data: result,
+		});
+	},
+);
+
 const updateOrganizationController = catchAsync(async (req: Request, res: Response) => {
 	const organization = await organizationService.updateOrganization(
 		req.params.organizationId as string,
@@ -36,6 +51,25 @@ const updateOrganizationController = catchAsync(async (req: Request, res: Respon
 	);
 	sendResponse(res, { success: true, statusCode: httpStatus.OK, message: "Organization updated successfully", data: { organization } });
 });
+
+const uploadOrganizationLogoController = catchAsync(
+	async (req: Request, res: Response) => {
+		if (!req.file) {
+			throw new AppError(400, "An image file is required");
+		}
+		const organization = await organizationService.uploadOrganizationLogo(
+			req.params.organizationId as string,
+			req.user?.id as string,
+			req.file,
+		);
+		sendResponse(res, {
+			success: true,
+			statusCode: httpStatus.OK,
+			message: "Organization logo uploaded successfully",
+			data: { organization },
+		});
+	},
+);
 
 const deactivateOrganizationController = catchAsync(async (req: Request, res: Response) => {
 	const organization = await organizationService.deactivateOrganization(
@@ -154,7 +188,9 @@ export const organizationController = {
 	listPublicOrganizationsController,
 	createOrganizationController,
 	hireOrganizationMemberController,
+	acceptOrganizationInvitationController,
 	updateOrganizationController,
+	uploadOrganizationLogoController,
 	deactivateOrganizationController,
 	createTeamController,
 	deleteTeamController,

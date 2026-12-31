@@ -1,0 +1,7 @@
+$kind: http-request
+name: GET /super-admin/dashboard
+url: "{{baseUrl}}/super-admin/dashboard"
+method: GET
+headers:
+  Accept: application/json
+order: 1000

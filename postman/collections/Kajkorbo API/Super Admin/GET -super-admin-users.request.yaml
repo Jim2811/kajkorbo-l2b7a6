@@ -1,0 +1,14 @@
+$kind: http-request
+name: GET /super-admin/users
+url: "{{baseUrl}}/super-admin/users"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: search
+    value: ""
+    disabled: true
+  - key: status
+    value: ""
+    disabled: true
+order: 2000

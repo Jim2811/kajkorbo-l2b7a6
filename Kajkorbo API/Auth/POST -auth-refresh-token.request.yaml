@@ -1,0 +1,15 @@
+$kind: http-request
+name: POST /auth/refresh-token
+description: Uses the refreshToken cookie when available; the JSON body is optional.
+url: "{{baseUrl}}/auth/refresh-token"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "{{refreshToken}}"
+    }
+order: 11000

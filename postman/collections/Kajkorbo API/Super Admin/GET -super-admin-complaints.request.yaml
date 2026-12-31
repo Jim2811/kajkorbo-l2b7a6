@@ -1,0 +1,11 @@
+$kind: http-request
+name: GET /super-admin/complaints
+url: "{{baseUrl}}/super-admin/complaints"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: organizationId
+    value: ""
+    disabled: true
+order: 8000

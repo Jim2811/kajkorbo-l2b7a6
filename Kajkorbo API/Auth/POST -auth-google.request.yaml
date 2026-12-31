@@ -1,0 +1,15 @@
+$kind: http-request
+name: POST /auth/google
+description: ""
+url: "{{baseUrl}}/auth/google"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "idToken": ""
+    }
+order: 5000

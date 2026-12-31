@@ -1,0 +1,15 @@
+$kind: http-request
+name: PATCH /super-admin/complaints/{complaintId}/status
+description: ""
+url: "{{baseUrl}}/super-admin/complaints/{{complaintId}}/status"
+method: PATCH
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "OPEN"
+    }
+order: 10000

@@ -1,0 +1,20 @@
+$kind: collection
+description: Kajkorbo production API. Login saves accessToken and refreshToken collection variables automatically.
+variables:
+  baseUrl: https://kajkorbo-l2b7a6.vercel.app/api/v1
+  userEmail: ""
+  accessToken: ""
+  refreshToken: ""
+  organizationId: ""
+  teamId: ""
+  taskId: ""
+  subtaskId: ""
+  complaintId: ""
+  userId: ""
+  paymentId: ""
+auth:
+  - id: 69bedc3e-1b7c-47e9-acf1-75b9bfccdd70
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{accessToken}}"

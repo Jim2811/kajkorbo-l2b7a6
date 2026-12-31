@@ -6,6 +6,7 @@ model Organization {
     phone       String?
     address     String?
     logo        String?
+    logoPublicId String?
     slug        String?
     ownerId     String    @unique
     plan        PlanType  @default(FREE)

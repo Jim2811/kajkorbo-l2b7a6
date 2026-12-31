@@ -1,0 +1,15 @@
+# Use this workspace to collaborate
+workspace:
+  id: 7b584b0c-4f58-47ca-8044-d4f05166ed83
+
+localResources:
+  collections:
+    - ../Kajkorbo API
+  specs:
+    - ../openapi.json
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/Kajkorbo API: 1a1def5e-5cd3-49d0-bb2a-507726fa0489

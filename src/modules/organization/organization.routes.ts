@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { Role } from "../../../generated/prisma/enums.js";
 import { auth } from "../../middlewares/auth.js";
+import { imageUpload } from "../../middlewares/upload.js";
 import { validateRequest } from "../../middlewares/validateRequest.js";
 import { createOrganizationValidationSchema } from "../auth/auth.validation.js";
 import { organizationController } from "./organization.controller.js";
@@ -13,6 +14,12 @@ import {
 } from "./organization.validation.js";
 
 export const organizationRouter = Router();
+
+organizationRouter.post(
+	"/invitations/:token/accept",
+	auth(Role.USER),
+	organizationController.acceptOrganizationInvitationController,
+);
 
 organizationRouter.get(
 	"/:organizationId/admin/dashboard-stats",
@@ -89,6 +96,12 @@ organizationRouter.patch(
 	auth(Role.ORG_OWNER),
 	validateRequest(updateOrganizationValidationSchema),
 	organizationController.updateOrganizationController,
+);
+organizationRouter.post(
+	"/:organizationId/logo",
+	auth(Role.ORG_OWNER),
+	imageUpload.single("logo"),
+	organizationController.uploadOrganizationLogoController,
 );
 
 organizationRouter.patch(

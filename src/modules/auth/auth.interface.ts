@@ -6,10 +6,12 @@ export interface IRegisterUserPayload {
 	password: string;
 	role?: Role;
 	avatar?: string | undefined;
+	accountType?: "ORG_OWNER" | "USER";
 }
 
 export interface IGoogleUser {
 	idToken: string;
+	accountType?: "ORG_OWNER" | "USER";
 }
 export interface IForgotPassword {
 	email: string;

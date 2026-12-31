@@ -1,0 +1,14 @@
+$kind: http-request
+name: POST /tasks/subtasks/{subtaskId}/request-revision
+url: "{{baseUrl}}/tasks/subtasks/{{subtaskId}}/request-revision"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "feedback": ""
+    }
+order: 8000

@@ -15,14 +15,38 @@ const registerController = catchAsync(async (req: Request, res: Response) => {
 	});
 });
 
+const setAuthCookies = (
+	res: Response,
+	accessToken: string,
+	refreshToken: string,
+) => {
+	const isProduction = process.env.NODE_ENV === "production";
+
+	res.cookie("accessToken", accessToken, {
+		httpOnly: true,
+		secure: isProduction,
+		sameSite: isProduction ? "none" : "lax",
+		maxAge: 1000 * 60 * 60 * 24,
+	});
+
+	res.cookie("refreshToken", refreshToken, {
+		httpOnly: true,
+		secure: isProduction,
+		sameSite: isProduction ? "none" : "lax",
+		maxAge: 1000 * 60 * 60 * 24 * 7,
+	});
+};
+
 const verifyEmailController = catchAsync(
 	async (req: Request, res: Response) => {
-		const user = await authService.verifyEmail(req.body);
+		const { user, accessToken, refreshToken } =
+			await authService.verifyEmail(req.body);
+		setAuthCookies(res, accessToken, refreshToken);
 		sendResponse(res, {
 			success: true,
 			statusCode: httpStatus.OK,
 			message: "Email verified successfully. Welcome to Kajkorbo!",
-			data: { user },
+			data: { user, accessToken, refreshToken },
 		});
 	},
 );
@@ -45,21 +69,7 @@ const loginController = catchAsync(async (req: Request, res: Response) => {
 	const { user, accessToken, refreshToken } = await authService.loginIntoDB(
 		req.body,
 	);
-	const isProduction = process.env.NODE_ENV === "production";
-
-	res.cookie("accessToken", accessToken, {
-		httpOnly: true,
-		secure: isProduction,
-		sameSite: isProduction ? "none" : "lax",
-		maxAge: 1000 * 60 * 60 * 24,
-	});
-
-	res.cookie("refreshToken", refreshToken, {
-		httpOnly: true,
-		secure: isProduction,
-		sameSite: isProduction ? "none" : "lax",
-		maxAge: 1000 * 60 * 60 * 24 * 7,
-	});
+	setAuthCookies(res, accessToken, refreshToken);
 
 	sendResponse(res, {
 		success: true,

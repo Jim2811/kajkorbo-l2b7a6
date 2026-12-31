@@ -62,6 +62,7 @@ const sendVerificationOtp = async (email: string) => {
 
 const registerUserIntoDB = async (payload: IRegisterUserPayload) => {
 	const { name, email, password, avatar } = payload;
+	const canCreateOrganization = payload.accountType !== "USER";
 	const existingUser = await prisma.uSER.findUnique({
 		where: {
 			email,
@@ -87,6 +88,10 @@ const registerUserIntoDB = async (payload: IRegisterUserPayload) => {
 			);
 		}
 
+		await prisma.uSER.update({
+			where: { id: existingUser.id },
+			data: { canCreateOrganization },
+		});
 		await sendVerificationOtp(existingUser.email);
 		return prisma.uSER.findUnique({
 			where: { id: existingUser.id },
@@ -101,6 +106,7 @@ const registerUserIntoDB = async (payload: IRegisterUserPayload) => {
 			avatar: avatar ?? null,
 			provider: "LOCAL",
 			role: Role.USER,
+			canCreateOrganization,
 			password: hashedPassword,
 		},
 	});
@@ -213,28 +219,42 @@ const verifyEmail = async (payload: IVerifyEmail) => {
 	if (!user) {
 		throw new AppError(404, "User not found");
 	}
-	if (user.isVerified) {
-		await redisClient.del(emailVerificationOtpKey(email));
-		return prisma.uSER.findUnique({
-			where: { id: user.id },
-			omit: { password: true },
-		});
-	}
 
-	const verifiedUser = await prisma.uSER.update({
-		where: { id: user.id },
-		data: { isVerified: true },
-		omit: { password: true },
-	});
+	const verifiedUser = user.isVerified
+		? await prisma.uSER.findUnique({
+				where: { id: user.id },
+				omit: { password: true },
+			})
+		: await prisma.uSER.update({
+				where: { id: user.id },
+				data: { isVerified: true },
+				omit: { password: true },
+			});
+	if (!verifiedUser) {
+		throw new AppError(404, "User not found");
+	}
 
 	await redisClient.del(emailVerificationOtpKey(email));
-	try {
-		await sendWelcomeEmail(verifiedUser.email, verifiedUser.name);
-	} catch (error) {
-		console.error("Failed to deliver welcome email", error);
+	if (!user.isVerified) {
+		try {
+			await sendWelcomeEmail(verifiedUser.email, verifiedUser.name);
+		} catch (error) {
+			console.error("Failed to deliver welcome email", error);
+		}
 	}
 
-	return verifiedUser;
+	const accessToken = jwtUtils.createToken(
+		verifiedUser,
+		env.jwt_access_secret,
+		env.jwt_access_expires_in,
+	);
+	const refreshToken = jwtUtils.createToken(
+		verifiedUser,
+		env.jwt_refresh_secret,
+		env.jwt_refresh_expires_in,
+	);
+
+	return { user: verifiedUser, accessToken, refreshToken };
 };
 
 const getMyProfile = async (userId: string) => {
@@ -354,6 +374,7 @@ const googleLogin = async (payload: IGoogleUser) => {
 				name: googleIdTokenPayload.name ?? googleEmail,
 				email: googleEmail,
 				role: Role.USER,
+				canCreateOrganization: payload.accountType !== "USER",
 				googleId,
 				provider: Provider.GOOGLE,
 				isVerified: true,

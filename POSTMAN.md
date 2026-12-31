@@ -1,15 +1,68 @@
 # Kajkorbo API - Postman guide
 
+## বাংলা দ্রুত নির্দেশিকা
+
+### সার্ভার ও API URL
+
+লাইভ backend:
+
+```text
+https://kajkorbo-l2b7a6.vercel.app
+```
+
+Postman collection-এর `baseUrl`:
+
+```text
+https://kajkorbo-l2b7a6.vercel.app/api/v1
+```
+
+সার্ভার পরীক্ষা করতে ব্রাউজার/Postman-এ `GET` করুন:
+
+- `https://kajkorbo-l2b7a6.vercel.app/`
+- `https://kajkorbo-l2b7a6.vercel.app/health`
+- `https://kajkorbo-l2b7a6.vercel.app/api/v1/organizations/public`
+
+### Postman-এ শুরু করুন
+
+1. Postman খুলে **Import** নির্বাচন করুন।
+2. এই repository-র `Kajkorbo.postman_collection.json` ফাইলটি import করুন।
+3. Collection-এর **Variables**-এ `baseUrl` ঠিক আছে কি না দেখুন। অন্য deployment ব্যবহার করলে শুধু host বদলান; শেষে `/api/v1` রাখুন।
+4. `Auth > POST /auth/register` request-এ নিজের email, নাম ও password দিয়ে account তৈরি করুন। Password কমপক্ষে ৬ অক্ষরের হতে হবে। `accountType` না দিলে organization owner হিসেবে account তৈরি হবে।
+5. Email-এ আসা OTP দিয়ে `Auth > POST /auth/verify-email` request পাঠান।
+6. `Auth > POST /auth/login` request-এ একই email/password দিন। সফল login-এর পর collection script নিজে থেকেই `accessToken` ও `refreshToken` সংরক্ষণ করে।
+7. `Auth > GET /auth/me` পাঠিয়ে login যাচাই করুন। Collection-level Bearer auth-এর কারণে protected request-গুলোতে token নিজে থেকেই যুক্ত হবে।
+
+`accessToken` বা `refreshToken` নামে আলাদা Postman environment variable তৈরি করবেন না—collection script collection variable-এ token রাখে, আর একই নামের environment variable থাকলে সেটি collection variable-কে override করতে পারে।
+
+### API ব্যবহার
+
+- Public organization list: `GET {{baseUrl}}/organizations/public`
+- নিজের profile: `GET {{baseUrl}}/auth/me`
+- Organization তৈরি: `POST {{baseUrl}}/organizations`
+- Team তৈরি: `POST {{baseUrl}}/organizations/{{organizationId}}/teams`
+- Task তৈরি: `POST {{baseUrl}}/tasks`
+
+Request body-র উদাহরণ, প্রয়োজনীয় role, সব endpoint, এবং response schema [API.md](./API.md)-তে আছে। Collection-এ `Auth`, `Organizations`, `Billing`, `Tasks`, `Complaints`, এবং `Super Admin` folder রয়েছে। ID-নির্ভর request চালানোর আগে সংশ্লিষ্ট collection variable-এ ID বসান।
+
+### Response ও সাধারণ সমস্যা
+
+সফল response-এ সাধারণত `success: true` এবং `data` থাকে। `401` হলে login করে token আছে কি না দেখুন; `403` হলে account role/permission যাচাই করুন; `400` হলে request field, enum, এবং date format যাচাই করুন। Stripe checkout-এ `Idempotency-Key` header প্রয়োজন।
+
+Postman থেকে request পাঠালে browser CORS বাধা প্রযোজ্য হয় না। Frontend browser থেকে API ব্যবহার করলে backend-এর `FRONTEND_URLS`-এ frontend origin যোগ করতে হবে।
+
+বিস্তারিত ধাপ ও অতিরিক্ত উদাহরণ নিচে দেওয়া হলো।
+
 This guide explains how to test the Kajkorbo API in Postman. The complete
 endpoint reference is available in [API.md](./API.md).
 
-## 1. Create a Postman environment
+## 1. Configure collection variables
 
-Create an environment named `Kajkorbo Local` with these variables:
+The imported collection already has the production `baseUrl`. Its collection
+variables include:
 
 | Variable | Initial value | Current value |
 |---|---|---|
-| `baseUrl` | `http://localhost:3000/api/v1` | `http://localhost:3000/api/v1` |
+| `baseUrl` | `https://kajkorbo-l2b7a6.vercel.app/api/v1` | `https://kajkorbo-l2b7a6.vercel.app/api/v1` |
 | `accessToken` | empty | empty |
 | `refreshToken` | empty | empty |
 | `userEmail` | empty | empty |
@@ -21,9 +74,11 @@ Create an environment named `Kajkorbo Local` with these variables:
 | `userId` | empty | empty |
 | `paymentId` | empty | empty |
 
-For a deployed environment, duplicate this environment, set `baseUrl` to the
-deployed API origin followed by `/api/v1`, then select it before sending
-requests. Do not include an additional trailing slash.
+Set these in the collection's **Variables** tab. For local development, change
+`baseUrl` to `http://localhost:3000/api/v1`. Do not add a trailing slash.
+Login and refresh requests save tokens to collection variables; avoid defining
+environment variables with the same token names because environment values
+take precedence.
 
 ## 1.1 Frontend CORS configuration
 

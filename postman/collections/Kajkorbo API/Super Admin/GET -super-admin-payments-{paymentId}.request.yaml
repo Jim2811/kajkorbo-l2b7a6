@@ -1,0 +1,7 @@
+$kind: http-request
+name: GET /super-admin/payments/{paymentId}
+url: "{{baseUrl}}/super-admin/payments/{{paymentId}}"
+method: GET
+headers:
+  Accept: application/json
+order: 12000

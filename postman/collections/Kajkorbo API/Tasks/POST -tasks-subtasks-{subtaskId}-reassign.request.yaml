@@ -1,0 +1,14 @@
+$kind: http-request
+name: POST /tasks/subtasks/{subtaskId}/reassign
+url: "{{baseUrl}}/tasks/subtasks/{{subtaskId}}/reassign"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "assignedUserId": ""
+    }
+order: 9000

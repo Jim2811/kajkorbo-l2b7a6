@@ -5,6 +5,13 @@ import {
 	PlanType,
 	Role,
 } from "../../../generated/prisma/enums.js";
+import { env } from "../../config/env.js";
+import {
+	deleteImage,
+	getPublicIdFromImageUrl,
+	uploadImage,
+} from "../../lib/cloudinary.js";
+import { sendOrganizationInvitation } from "../../lib/email.js";
 import { prisma } from "../../lib/prisma.js";
 import { AppError } from "../../utils/AppError.js";
 import type {
@@ -24,12 +31,18 @@ const createOrganization = async (
 		async (transaction) => {
 			const user = await transaction.uSER.findUnique({
 				where: { id: userId },
-				select: { role: true, status: true, deletedAt: true },
+				select: {
+					role: true,
+					status: true,
+					deletedAt: true,
+					canCreateOrganization: true,
+				},
 			});
 
 			if (
 				!user ||
 				user.role !== Role.USER ||
+				!user.canCreateOrganization ||
 				user.status !== "ACTIVE" ||
 				user.deletedAt
 			) {
@@ -133,7 +146,7 @@ const hireOrganizationMember = async (
 	ownerId: string,
 	payload: IHireOrganizationMemberPayload,
 ) => {
-	return prisma.$transaction(async (transaction) => {
+	const { invitation, organizationName, email } = await prisma.$transaction(async (transaction) => {
 		const organization = await transaction.organization.findFirst({
 			where: {
 				id: organizationId,
@@ -175,10 +188,10 @@ const hireOrganizationMember = async (
 			throw new AppError(404, "User not found");
 		}
 
-		if (user.id === ownerId || user.role === Role.ORG_OWNER) {
+		if (user.id === ownerId || user.role !== Role.USER) {
 			throw new AppError(
 				409,
-				"An organization owner cannot be hired as an organization member",
+				"Only an individual USER account can be invited to this organization",
 			);
 		}
 
@@ -208,25 +221,139 @@ const hireOrganizationMember = async (
 				},
 			});
 
-		if (existingInvitation) {
-			throw new AppError(
-				409,
-				"A pending invitation already exists for this user",
-			);
+		const invitationData = {
+			invitedUserId: user.id,
+			invitedEmail: user.email,
+			invitedById: ownerId,
+			token: randomUUID(),
+			status: InvitationStatus.PENDING,
+			expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+		};
+		const invitation = existingInvitation
+			? await transaction.organizationInvitation.update({
+					where: { id: existingInvitation.id },
+					data: invitationData,
+				})
+			: await transaction.organizationInvitation.create({
+					data: { organizationId, ...invitationData },
+				});
+
+		return { invitation, organizationName: organization.name, email: user.email };
+	});
+
+	const invitationUrl = new URL(
+		"/invitations/accept",
+		env.frontendOrigins[0] ?? "http://localhost:3000",
+	);
+	invitationUrl.searchParams.set("token", invitation.token);
+	try {
+		await sendOrganizationInvitation(email, organizationName, invitationUrl.toString());
+	} catch (error) {
+		console.error("Organization invitation was created but email delivery failed", error);
+		throw new AppError(
+			503,
+			"The invitation was created, but its email could not be delivered. Retry the invitation to send a new link.",
+		);
+	}
+	return invitation;
+};
+
+const acceptOrganizationInvitation = async (token: string, userId: string) => {
+	return prisma.$transaction(async (transaction) => {
+		const invitation = await transaction.organizationInvitation.findUnique({
+			where: { token },
+			include: { organization: true },
+		});
+		if (!invitation || invitation.status !== InvitationStatus.PENDING) {
+			throw new AppError(404, "Invitation not found or no longer active");
+		}
+		if (invitation.expiresAt <= new Date()) {
+			throw new AppError(410, "This invitation has expired. Ask the owner to send another.");
 		}
 
-		const invitation = await transaction.organizationInvitation.create({
-			data: {
-				organizationId,
-				invitedUserId: user.id,
-				invitedEmail: user.email,
-				invitedById: ownerId,
-				token: randomUUID(),
-				expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+		const user = await transaction.uSER.findUnique({
+			where: { id: userId },
+			select: {
+				id: true,
+				email: true,
+				role: true,
+				status: true,
+				isVerified: true,
+				deletedAt: true,
 			},
 		});
+		if (
+			!user ||
+			user.role !== Role.USER ||
+			user.status !== "ACTIVE" ||
+			user.deletedAt ||
+			!user.isVerified
+		) {
+			throw new AppError(403, "An active, verified USER account is required to accept an invitation");
+		}
+		if (
+			user.email.toLowerCase() !== invitation.invitedEmail.toLowerCase() ||
+			(invitation.invitedUserId && invitation.invitedUserId !== user.id)
+		) {
+			throw new AppError(403, "This invitation was sent to a different email address");
+		}
+		if (
+			invitation.organization.status !== "ACTIVE" ||
+			invitation.organization.deletedAt
+		) {
+			throw new AppError(409, "This organization is not accepting invitations");
+		}
 
-		return invitation;
+		const existingMembership = await transaction.organizationMember.findUnique({
+			where: {
+				organizationId_userId: {
+					organizationId: invitation.organizationId,
+					userId: user.id,
+				},
+			},
+		});
+		if (
+			existingMembership?.status === MemberStatus.ACTIVE &&
+			!existingMembership.deletedAt
+		) {
+			throw new AppError(409, "You are already a member of this organization");
+		}
+
+		const membership = existingMembership
+			? await transaction.organizationMember.update({
+					where: { id: existingMembership.id },
+					data: {
+						role: Role.ORG_MEMBER,
+						status: MemberStatus.ACTIVE,
+						joinedAt: new Date(),
+						deletedAt: null,
+					},
+				})
+			: await transaction.organizationMember.create({
+					data: {
+						organizationId: invitation.organizationId,
+						userId: user.id,
+						role: Role.ORG_MEMBER,
+						status: MemberStatus.ACTIVE,
+						joinedAt: new Date(),
+					},
+				});
+
+		await transaction.organizationInvitation.update({
+			where: { id: invitation.id },
+			data: { status: InvitationStatus.ACCEPTED, acceptedAt: new Date() },
+		});
+		const updatedUser = await transaction.uSER.update({
+			where: { id: user.id },
+			data: { role: Role.ORG_MEMBER, canCreateOrganization: false },
+			omit: { password: true },
+		});
+
+		return {
+			organization: invitation.organization,
+			membership,
+			user: updatedUser,
+		};
 	});
 };
 
@@ -263,6 +390,57 @@ const updateOrganization = async (
 		where: { id: organizationId },
 		data: payload,
 	});
+};
+
+const uploadOrganizationLogo = async (
+	organizationId: string,
+	ownerId: string,
+	file: Express.Multer.File,
+) => {
+	const organization = await prisma.organization.findFirst({
+		where: {
+			id: organizationId,
+			ownerId,
+			status: "ACTIVE",
+			deletedAt: null,
+		},
+		select: { id: true, logo: true, logoPublicId: true },
+	});
+	if (!organization) {
+		throw new AppError(404, "Active organization not found");
+	}
+
+	const uploadedImage = await uploadImage(file.buffer, "kajkorbo/organizations");
+	const updatedOrganization = await (async () => {
+		try {
+			return await prisma.organization.update({
+				where: { id: organizationId },
+				data: {
+					logo: uploadedImage.secure_url,
+					logoPublicId: uploadedImage.public_id,
+				},
+			});
+		} catch (error) {
+			try {
+				await deleteImage(uploadedImage.public_id);
+			} catch (cleanupError) {
+				console.error("Failed to clean up an unlinked organization logo", cleanupError);
+			}
+			throw error;
+		}
+	})();
+
+	const oldPublicId =
+		organization.logoPublicId ??
+		(organization.logo ? getPublicIdFromImageUrl(organization.logo) : null);
+	if (oldPublicId && oldPublicId !== uploadedImage.public_id) {
+		try {
+			await deleteImage(oldPublicId);
+		} catch (error) {
+			console.error("Failed to remove the previous organization logo", error);
+		}
+	}
+	return updatedOrganization;
 };
 
 const deactivateOrganization = async (
@@ -702,7 +880,13 @@ const listTeams = async (
 const getTeam = async (teamId: string, userId: string) => {
 	const team = await prisma.team.findFirst({
 		where: { id: teamId, deletedAt: null },
-		include: { members: { where: { deletedAt: null } }, projects: true },
+		include: {
+			members: {
+				where: { status: "ACTIVE", deletedAt: null },
+				include: { user: { omit: { password: true } } },
+			},
+			projects: true,
+		},
 	});
 	if (!team) {
 		throw new AppError(404, "Team not found");
@@ -781,7 +965,9 @@ export const organizationService = {
 	createOrganization,
 	listPublicOrganizations,
 	hireOrganizationMember,
+	acceptOrganizationInvitation,
 	updateOrganization,
+	uploadOrganizationLogo,
 	deactivateOrganization,
 	createTeam,
 	deleteTeam,

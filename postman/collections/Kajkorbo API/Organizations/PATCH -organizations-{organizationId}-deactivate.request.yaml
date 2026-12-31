@@ -1,0 +1,7 @@
+$kind: http-request
+name: PATCH /organizations/{organizationId}/deactivate
+url: "{{baseUrl}}/organizations/{{organizationId}}/deactivate"
+method: PATCH
+headers:
+  Accept: application/json
+order: 6000

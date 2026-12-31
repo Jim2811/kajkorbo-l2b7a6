@@ -1,0 +1,14 @@
+$kind: http-request
+name: POST /organizations/teams/{teamId}/members
+url: "{{baseUrl}}/organizations/teams/{{teamId}}/members"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "userId": ""
+    }
+order: 9000

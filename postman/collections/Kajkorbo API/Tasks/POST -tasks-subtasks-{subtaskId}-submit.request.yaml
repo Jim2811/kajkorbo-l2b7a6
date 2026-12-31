@@ -1,0 +1,14 @@
+$kind: http-request
+name: POST /tasks/subtasks/{subtaskId}/submit
+url: "{{baseUrl}}/tasks/subtasks/{{subtaskId}}/submit"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "description": ""
+    }
+order: 6000

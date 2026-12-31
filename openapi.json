@@ -2,13 +2,13 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Kajkorbo API",
-    "description": "Import this file into Postman. Replace the Vercel server URL with your deployed API origin.",
+    "description": "Kajkorbo API hosted on Vercel. Import this file into Postman or use the included Postman collection.",
     "version": "1.0.0"
   },
   "servers": [
     {
-      "url": "https://your-vercel-deployment.vercel.app/api/v1",
-      "description": "Vercel deployment; replace with your deployed API URL"
+      "url": "https://kajkorbo-l2b7a6.vercel.app/api/v1",
+      "description": "Production Vercel deployment"
     },
     {
       "url": "http://localhost:3000/api/v1",

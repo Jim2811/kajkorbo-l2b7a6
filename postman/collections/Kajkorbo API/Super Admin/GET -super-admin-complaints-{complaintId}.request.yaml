@@ -1,0 +1,7 @@
+$kind: http-request
+name: GET /super-admin/complaints/{complaintId}
+url: "{{baseUrl}}/super-admin/complaints/{{complaintId}}"
+method: GET
+headers:
+  Accept: application/json
+order: 9000

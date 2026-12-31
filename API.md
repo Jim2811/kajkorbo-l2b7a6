@@ -12,15 +12,24 @@ All application routes are prefixed with:
 /api/v1
 ```
 
+Production base URL:
+
+```text
+https://kajkorbo-l2b7a6.vercel.app/api/v1
+```
+
 The server port is configured with `PORT` and defaults to `3000`, so a local
-base URL is usually `http://localhost:3000/api/v1`.
+base URL is usually `http://localhost:3000/api/v1`. The root health checks are
+outside the API prefix: `GET https://kajkorbo-l2b7a6.vercel.app/` and
+`GET https://kajkorbo-l2b7a6.vercel.app/health`.
 
 Unless noted otherwise, request and response bodies use `application/json`.
 
 ## Deployment and frontend
 
-The API can be deployed to Vercel. After deployment, use the deployed origin
-followed by `/api/v1` as the frontend API base URL. Configure the API's
+The API is deployed to Vercel at
+`https://kajkorbo-l2b7a6.vercel.app`. Use the deployed origin followed by
+`/api/v1` as the frontend API base URL. Configure the API's
 `FRONTEND_URLS` with the exact deployed frontend origins to allow browser
 requests; include the scheme and omit trailing slashes.
 
@@ -100,6 +109,10 @@ Request body:
 | `email` | string | Yes | Valid email address |
 | `password` | string | Yes | At least 6 characters |
 | `avatar` | string | No | Optional avatar URL |
+| `accountType` | string | No | `ORG_OWNER` or `USER`; defaults to `ORG_OWNER` for legacy clients |
+
+`USER` accounts cannot create an organization. `ORG_OWNER` signup intent remains
+eligible until the user creates one.
 
 Returns `201` with `data.user`.
 
@@ -114,7 +127,9 @@ Public. Verifies a user's email address.
 }
 ```
 
-`otp` must be exactly six digits. Returns `200` with `data.user`.
+`otp` must be exactly six digits. Returns `200` with `data.user`,
+`data.accessToken`, and `data.refreshToken`, and sets the authentication cookies
+so a newly verified user can continue directly into the application.
 
 ### `POST /auth/resend-verification`
 
@@ -196,12 +211,14 @@ Public. Logs in or registers using a Google ID token.
 
 ```json
 {
-  "idToken": "<google-id-token>"
+  "idToken": "<google-id-token>",
+  "accountType": "ORG_OWNER"
 }
 ```
 
 Returns `200` with `data.result`, including access and refresh tokens, and sets
-authentication cookies.
+authentication cookies. `accountType` is optional and applies when this
+request creates a new Google account.
 
 ### `GET /auth/me`
 
@@ -262,6 +279,14 @@ Authenticated: `ORG_OWNER`. Creates an invitation for an organization member.
 
 Returns `201` with `data.invitation`.
 
+The invitation email contains an acceptance link. Repeating an invitation for
+the same pending member refreshes its token and expiry and sends a new email.
+
+### `POST /organizations/invitations/:token/accept`
+
+Authenticated: verified `USER`. The authenticated email must match the invited
+email. Returns the joined organization, membership, and updated user.
+
 ### `PATCH /organizations/:organizationId`
 
 Authenticated: `ORG_OWNER`. Updates one or more organization fields. At least
@@ -269,6 +294,13 @@ one field is required. The accepted fields are `name`, `description`, `email`,
 `phone`, `address`, and `logo`; nullable fields may be set to `null`.
 
 Returns `200` with `data.organization`.
+
+### `POST /organizations/:organizationId/logo`
+
+Authenticated: `ORG_OWNER`. Accepts `multipart/form-data` with a required
+`logo` image. Supported formats and the 5 MB limit are the same as profile
+avatar uploads. The previous Cloudinary image is removed after a successful
+replacement.
 
 ### `PATCH /organizations/:organizationId/deactivate`
 

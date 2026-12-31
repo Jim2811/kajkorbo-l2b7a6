@@ -9,6 +9,7 @@ export const registerValidationSchema = z.object({
 		.toLowerCase(),
 	password: z.string().min(6, "Password must be at least 6 characters long"),
 	avatar: z.string().optional(),
+	accountType: z.enum(["ORG_OWNER", "USER"]).optional(),
 });
 
 export const loginValidationSchema = z.object({
@@ -22,6 +23,7 @@ export const loginValidationSchema = z.object({
 
 export const googleLoginValidationSchema = z.object({
 	idToken: z.string().trim().min(1, "Google ID token is required"),
+	accountType: z.enum(["ORG_OWNER", "USER"]).optional(),
 });
 
 export const verifyEmailValidationSchema = z.object({

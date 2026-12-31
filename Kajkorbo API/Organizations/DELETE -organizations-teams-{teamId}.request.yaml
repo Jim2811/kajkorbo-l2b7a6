@@ -1,0 +1,8 @@
+$kind: http-request
+name: DELETE /organizations/teams/{teamId}
+description: ""
+url: "{{baseUrl}}/organizations/teams/{{teamId}}"
+method: DELETE
+headers:
+  Accept: application/json
+order: 8000

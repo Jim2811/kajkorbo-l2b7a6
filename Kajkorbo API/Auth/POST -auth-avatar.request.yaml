@@ -1,0 +1,8 @@
+$kind: http-request
+name: POST /auth/avatar
+description: ""
+url: "{{baseUrl}}/auth/avatar"
+method: POST
+headers:
+  Accept: application/json
+order: 8000
