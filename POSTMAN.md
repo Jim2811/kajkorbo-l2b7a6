@@ -21,13 +21,14 @@ Create an environment named `Kajkorbo Local` with these variables:
 | `userId` | empty | empty |
 | `paymentId` | empty | empty |
 
-Select this environment before sending requests. Change `baseUrl` if the
-server is running on another host or port.
+For a deployed environment, duplicate this environment, set `baseUrl` to the
+deployed API origin followed by `/api/v1`, then select it before sending
+requests. Do not include an additional trailing slash.
 
 ## 1.1 Frontend CORS configuration
 
-The backend reads a comma-separated `FRONTEND_URLS` environment variable. Add
-the exact frontend origin in Render, without a trailing slash:
+The backend reads a comma-separated `FRONTEND_URLS` environment variable. Set
+it to each exact deployed frontend origin, without a trailing slash:
 
 ```text
 FRONTEND_URLS=https://your-frontend.example.com
@@ -43,16 +44,11 @@ The local default allows `http://localhost:3000` and
 `http://localhost:5173`. Credentials are enabled, so browser requests that
 use authentication cookies must send `credentials: "include"`.
 
-## 2. Create a collection
+## 2. Import the collection
 
-Create a collection named `Kajkorbo API`. Add these folders:
-
-- Authentication
-- Organizations
-- Billing
-- Tasks
-- Complaints
-- Super Admin
+Import [`Kajkorbo.postman_collection.json`](./Kajkorbo.postman_collection.json)
+into Postman. It includes the authentication, organization, billing, task,
+complaint, and super-admin requests.
 
 Use `{{baseUrl}}` at the beginning of every request URL. For example:
 
@@ -101,10 +97,9 @@ Body: **raw > JSON**
 }
 ```
 
-After sending the request, copy `data.accessToken` from the response into the
-environment's `accessToken` variable. Copy `data.refreshToken` into
-`refreshToken` if it is needed for local inspection. There is currently no
-refresh-token endpoint.
+The collection saves `data.accessToken` and `data.refreshToken` automatically
+after a successful login. It also includes a refresh-token request that updates
+the saved access token after a successful refresh.
 
 For a new account, send these requests first:
 

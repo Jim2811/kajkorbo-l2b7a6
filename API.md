@@ -17,13 +17,12 @@ base URL is usually `http://localhost:3000/api/v1`.
 
 Unless noted otherwise, request and response bodies use `application/json`.
 
-## Render deployment
+## Deployment and frontend
 
-This repository includes a [`render.yaml`](./render.yaml) Blueprint. In Render,
-create a new Blueprint from the repository and provide the environment values
-marked `sync: false`, especially the frontend URL and third-party credentials.
-The Blueprint provisions PostgreSQL, runs committed Prisma migrations before the
-build, and uses `/health` as the service health check.
+The API can be deployed to Vercel. After deployment, use the deployed origin
+followed by `/api/v1` as the frontend API base URL. Configure the API's
+`FRONTEND_URLS` with the exact deployed frontend origins to allow browser
+requests; include the scheme and omit trailing slashes.
 
 ## Authentication
 
@@ -131,6 +130,33 @@ The response does not reveal whether the account exists.
 
 Returns `200` with a generic delivery message.
 
+### `POST /auth/forgot-password`
+
+Public. Sends a password-reset OTP to a registered email address.
+
+```json
+{
+  "email": "user@example.com"
+}
+```
+
+Returns `200` with an empty `data` object.
+
+### `POST /auth/reset-password`
+
+Public. Resets a password using the OTP sent by `/auth/forgot-password`.
+
+```json
+{
+  "email": "user@example.com",
+  "otp": "123456",
+  "newPassword": "new-secret123"
+}
+```
+
+`otp` must be exactly six digits and `newPassword` must be at least six
+characters. Returns `200` with an empty `data` object.
+
 ### `POST /auth/login`
 
 Public. Logs in with email and password. Sets authentication cookies and
@@ -144,6 +170,25 @@ returns both tokens.
 ```
 
 Returns `200` with `data.user`, `data.accessToken`, and `data.refreshToken`.
+
+### `POST /auth/refresh-token`
+
+Public. Accepts the refresh token from the `refreshToken` HTTP-only cookie or
+from an optional JSON body.
+
+```json
+{
+  "refreshToken": "<refresh-token>"
+}
+```
+
+Returns a new access token in `data.accessToken`.
+
+### `POST /auth/logout`
+
+Authenticated. Revokes the supplied refresh token and clears authentication
+cookies. The token can be supplied by cookie or an optional JSON body.
+Returns `200` with an empty `data` object.
 
 ### `POST /auth/google`
 
@@ -178,33 +223,6 @@ Avatar files must be JPEG, PNG, WebP, or GIF and must not exceed 5 MB. Returns
 Authenticated: all roles. Accepts `multipart/form-data` with a required `avatar`
 image file. The same file type and 5 MB limits as `/auth/profile` apply.
 Returns `200` with `data.user`.
-
-### `POST /auth/forgot-password`
-
-Public. Sends a password-reset OTP to a registered email address.
-
-```json
-{
-  "email": "user@example.com"
-}
-```
-
-Returns `200` with an empty `data` object.
-
-### `POST /auth/reset-password`
-
-Public. Resets a password using the OTP sent by `/auth/forgot-password`.
-
-```json
-{
-  "email": "user@example.com",
-  "otp": "123456",
-  "newPassword": "new-secret123"
-}
-```
-
-The password must meet the service's password requirements. Returns `200` with
-an empty `data` object.
 
 ## Organization and team endpoints
 
@@ -577,8 +595,6 @@ Returns a payment and its organization in `data.payment`.
 
 ## Operational notes
 
-- The API does not expose a separate refresh-token route. Clients should use
-  the access token returned by login while it is valid.
 - Email verification, password reset, and welcome messages use the configured
   `EMAIL_PROVIDER`: `smtp` sends through Nodemailer, while `resend` uses the
   Resend HTTPS API. Registration reports a delivery error if the verification

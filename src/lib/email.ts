@@ -60,6 +60,18 @@ const deliverEmail = async (message: {
 	});
 };
 
+const escapeHtml = (value: string) =>
+	value.replace(/[&<>"']/g, (character) => {
+		const entities: Record<string, string> = {
+			"&": "&amp;",
+			"<": "&lt;",
+			">": "&gt;",
+			'"': "&quot;",
+			"'": "&#39;",
+		};
+		return entities[character] ?? character;
+	});
+
 export const sendPasswordResetOtp = async (email: string, otp: string) => {
 	await deliverEmail({
 		to: email,
@@ -87,12 +99,13 @@ export const sendEmailVerificationOtp = async (email: string, otp: string) => {
 };
 
 export const sendWelcomeEmail = async (email: string, name: string) => {
+	const safeName = escapeHtml(name);
 	await deliverEmail({
 		to: email,
 		subject: "Welcome to Kajkorbo",
 		text: `Welcome to Kajkorbo, ${name}! Your email has been verified and your account is ready to use.`,
 		html: `
-			<p>Welcome to Kajkorbo, ${name}!</p>
+			<p>Welcome to Kajkorbo, ${safeName}!</p>
 			<p>Your email has been verified and your account is ready to use.</p>
 		`,
 	});

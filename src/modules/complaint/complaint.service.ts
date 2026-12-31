@@ -133,10 +133,12 @@ const createComplaint = async (
 			select: { userId: true, role: true },
 		});
 		const complainantTeamMembership = teamMemberships.find(
-			(member) => member.userId === complainantId,
+			(member: { userId: string; role: TeamMemberRole }) =>
+				member.userId === complainantId,
 		);
 		const reportedTeamMembership = teamMemberships.find(
-			(member) => member.userId === payload.reportedUserId,
+			(member: { userId: string; role: TeamMemberRole }) =>
+				member.userId === payload.reportedUserId,
 		);
 
 		if (!complainantTeamMembership || !reportedTeamMembership) {

@@ -12,6 +12,7 @@ import { taskRouter } from "./modules/task/task.routes.js";
 import { userRouter } from "./modules/auth/user.routes.js";
 import { projectRouter } from "./modules/project/project.routes.js";
 import { teamRouter } from "./modules/organization/team.routes.js";
+import { initializeServices } from "./lib/bootstrap.js";
 import { AppError } from "./utils/AppError.js";
 
 export const app = express();
@@ -51,6 +52,15 @@ app.get("/health", (_request, response) => {
 		message: "Kajkorbo API is healthy",
 		data: {},
 	});
+});
+
+app.use(async (_request, _response, next) => {
+	try {
+		await initializeServices();
+		next();
+	} catch (error) {
+		next(error);
+	}
 });
 
 app.use(

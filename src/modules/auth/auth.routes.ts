@@ -5,10 +5,12 @@ import { imageUpload } from "../../middlewares/upload.js";
 import { validateRequest } from "../../middlewares/validateRequest.js";
 import { authController } from "./auth.controller.js";
 import {
+	forgotPasswordValidationSchema,
 	googleLoginValidationSchema,
 	loginValidationSchema,
 	registerValidationSchema,
 	resendEmailVerificationValidationSchema,
+	resetPasswordValidationSchema,
 	updateProfileValidationSchema,
 	verifyEmailValidationSchema,
 } from "./auth.validation.js";
@@ -94,5 +96,13 @@ authRouter.post(
 	authController.logoutController,
 );
 
-authRouter.post("/reset-password", authController.resetPassController);
-authRouter.post("/forgot-password", authController.forgotPassController);
+authRouter.post(
+	"/reset-password",
+	validateRequest(resetPasswordValidationSchema),
+	authController.resetPassController,
+);
+authRouter.post(
+	"/forgot-password",
+	validateRequest(forgotPasswordValidationSchema),
+	authController.forgotPassController,
+);

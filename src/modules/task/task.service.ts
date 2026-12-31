@@ -484,7 +484,9 @@ const listTasks = async (
 		where: { userId, status: "ACTIVE", deletedAt: null },
 		select: { organizationId: true },
 	});
-	const organizationIds = memberships.map((membership) => membership.organizationId);
+	const organizationIds = memberships.map(
+		(membership: { organizationId: string }) => membership.organizationId,
+	);
 	if (organizationIds.length === 0) {
 		return { tasks: [], total: 0, page: options.page, limit: options.limit };
 	}

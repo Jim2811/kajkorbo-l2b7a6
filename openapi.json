@@ -2,13 +2,13 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Kajkorbo API",
-    "description": "Import this file into Postman. Set the server URL variable to your hosted backend.",
+    "description": "Import this file into Postman. Replace the Vercel server URL with your deployed API origin.",
     "version": "1.0.0"
   },
   "servers": [
     {
-      "url": "https://fix-it-now-l2-b7-a04.onrender.com/api/v1",
-      "description": "Hosted backend"
+      "url": "https://your-vercel-deployment.vercel.app/api/v1",
+      "description": "Vercel deployment; replace with your deployed API URL"
     },
     {
       "url": "http://localhost:3000/api/v1",
@@ -240,6 +240,42 @@
         }
       }
     },
+    "/auth/resend-verification": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "resendEmailVerification",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verification code sent when an unverified account exists"
+          },
+          "429": {
+            "description": "Resend cooldown is active"
+          }
+        }
+      }
+    },
     "/auth/login": {
       "post": {
         "tags": [
@@ -464,6 +500,69 @@
         "responses": {
           "200": {
             "description": "Password reset"
+          }
+        }
+      }
+    },
+    "/auth/refresh-token": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "refreshAccessToken",
+        "security": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refreshToken": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Access token refreshed"
+          },
+          "401": {
+            "description": "Refresh token is missing, invalid, expired, or revoked"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "logout",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refreshToken": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logged out"
+          },
+          "401": {
+            "description": "Unauthorized"
           }
         }
       }

@@ -157,17 +157,17 @@ const loginIntoDB = async (payload: { email: string; password: string }) => {
 	});
 
 	if (!user) {
-		throw new Error("User not found");
+		throw new AppError(401, "Invalid email or password");
 	}
 	if (!user.password) {
-		throw new Error("This account does not have a password");
+		throw new AppError(401, "Invalid email or password");
 	}
 	if (!user.isVerified) {
 		throw new AppError(403, "Please verify your email before logging in");
 	}
 	const comparePassword = await bcrypt.compare(password, user.password);
 	if (!comparePassword) {
-		throw new Error("Invalid password");
+		throw new AppError(401, "Invalid email or password");
 	}
 	const userWithoutPassword = await prisma.uSER.findUnique({
 		where: { id: user.id },
@@ -227,8 +227,12 @@ const verifyEmail = async (payload: IVerifyEmail) => {
 		omit: { password: true },
 	});
 
-	await sendWelcomeEmail(verifiedUser.email, verifiedUser.name);
 	await redisClient.del(emailVerificationOtpKey(email));
+	try {
+		await sendWelcomeEmail(verifiedUser.email, verifiedUser.name);
+	} catch (error) {
+		console.error("Failed to deliver welcome email", error);
+	}
 
 	return verifiedUser;
 };
@@ -287,8 +291,7 @@ const updateProfile = async (
 		if (uploadedPublicId) {
 			try {
 				await deleteImage(uploadedPublicId);
-			} catch {
-			}
+			} catch {}
 		}
 		throw error;
 	}
@@ -317,10 +320,10 @@ const googleLogin = async (payload: IGoogleUser) => {
 		});
 		googleIdTokenPayload = ticket.getPayload();
 	} catch {
-		throw new Error("Invalid or Expired Google Id Token");
+		throw new AppError(401, "Invalid or expired Google ID token");
 	}
 	if (!googleIdTokenPayload) {
-		throw new Error("Invalid or Expired Google Id Token");
+		throw new AppError(401, "Invalid or expired Google ID token");
 	}
 
 	const googleEmail = googleIdTokenPayload.email?.trim().toLowerCase();
@@ -457,7 +460,9 @@ const refreshAccessToken = async (refreshToken?: string) => {
 		throw new AppError(401, "Refresh token is required");
 	}
 
-	const isRevoked = await redisClient.get(`revoked-refresh-token:${refreshToken}`);
+	const isRevoked = await redisClient.get(
+		`revoked-refresh-token:${refreshToken}`,
+	);
 	if (isRevoked) {
 		throw new AppError(401, "Refresh token has been revoked");
 	}
@@ -516,11 +521,9 @@ const getMyOrganizations = async (userId: string) => {
 
 const logout = async (refreshToken?: string) => {
 	if (refreshToken) {
-		await redisClient.set(
-			`revoked-refresh-token:${refreshToken}`,
-			"revoked",
-			{ EX: 7 * 24 * 60 * 60 },
-		);
+		await redisClient.set(`revoked-refresh-token:${refreshToken}`, "revoked", {
+			EX: 7 * 24 * 60 * 60,
+		});
 	}
 };
 
