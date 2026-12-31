@@ -78,6 +78,18 @@ values with real credentials; use Render's secret input for sensitive values.
 | `STRIPE_CHECKOUT_SUCCESS_URL` | Frontend URL to return to after successful checkout |
 | `STRIPE_CHECKOUT_CANCEL_URL` | Frontend URL to return to after cancelled checkout |
 
+### Optional seed accounts
+
+These are only needed when running `npm run db:seed`; they are not required
+for normal server startup. See [SEEDING.md](./SEEDING.md) for all variables and
+the safe seeding behavior.
+
+| Variable | Value |
+|---|---|
+| `SEED_ORG_OWNER_NAME`, `SEED_ORG_OWNER_EMAIL`, `SEED_ORG_OWNER_PASS` | Seed organization-owner account |
+| `SEED_ORG_NAME`, `SEED_ORG_EMAIL` | Organization linked to the seeded owner |
+| `SEED_USER_NAME`, `SEED_USER_EMAIL`, `SEED_USER_PASS` | Seed regular-user account |
+
 ### Recommended/optional
 
 | Variable | Value |
@@ -121,9 +133,11 @@ provision Redis, so set `REDIS_URL` to a reachable hosted Redis instance before
 deploying. Use `rediss://` for TLS and ensure the Redis provider permits
 connections from the deployed service.
 
-On startup, the service creates the configured Super Admin if no Super Admin
-already exists. If `SUPER_ADMIN_EMAIL` already belongs to a non-admin account,
-startup fails rather than silently promoting that account.
+On startup, the service creates the configured Super Admin if that email is
+absent, and marks an existing Super Admin at that email as verified without
+changing its password. If the email belongs to a different role, startup fails
+rather than silently changing privileges. Run `npm run db:seed` explicitly to
+create the optional organization-owner and regular-user seed accounts.
 
 ## 5. Configure Google OAuth and Stripe
 
